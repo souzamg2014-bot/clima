@@ -97,6 +97,18 @@ assert.deepEqual(await p.evaluate(async () => { const a = document.getElementByI
   return { visivel: !document.getElementById('mapa').hidden, poster: img.naturalWidth > 0, linhas: document.querySelectorAll('#legenda span').length, nome: a.download, existe: (await fetch(a.href, { method: 'HEAD' })).ok }; }),
   { visivel: true, poster: true, linhas: 2, nome: 'mapa-teresina.jpg', existe: true }, 'a seção das ruas de Teresina');
 await p.close();
+// 3f. Em tela baixa o pôster encolhe: não cobre o título nem a legenda (São Paulo tem a legenda mais comprida).
+for (const [larg, alt] of [[360, 640], [390, 780], [1366, 650]]) {
+  p = await b.newPage(); await p.setViewport({ width: larg, height: alt });
+  await p.goto(base + '?cidade=sao-paulo', { waitUntil: 'networkidle0' });
+  await p.evaluate(() => { const s = document.getElementById('mapa'); scrollTo(0, s.offsetTop + s.offsetHeight - innerHeight); });
+  await new Promise(f => setTimeout(f, 500));
+  const sobra = await p.evaluate(() => { const c = s => document.querySelector(s).getBoundingClientRect(), img = c('#poster'), pe = c('#mapa .pe'), h2 = c('#mapa h2');
+    const cruza = r => img.bottom > r.top + 1 && img.top < r.bottom - 1 && img.right > r.left + 1 && img.left < r.right - 1;
+    return { legenda: cruza(pe), titulo: cruza(h2), altura: Math.round(img.height) }; });
+  assert.ok(!sobra.legenda && !sobra.titulo && sobra.altura > 120, `o pôster não cobre o texto em ${larg}x${alt}: ${JSON.stringify(sobra)}`);
+  await p.close();
+}
 
 // 4. Condição desconhecida e os efeitos nos botões: molhado com chuva, foguinho a partir de 28, LED de noite.
 p = await abrir('?condicao=granizo&hora=12');
