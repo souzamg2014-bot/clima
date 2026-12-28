@@ -37,7 +37,7 @@
 
 ## 7. Robô noturno
 
-- [ ] 7.1 Fluxo do GitHub Actions agendado, que roda a coleta, os testes e grava os arquivos. Verificação: execução manual no GitHub termina verde e cria um commit só com arquivos de `dados/`.
+- [x] 7.1 Fluxo do GitHub Actions agendado, que roda a coleta, os testes e grava os arquivos. Verificação: execução manual no GitHub termina verde e cria um commit só com arquivos de `dados/`.
 - [x] 7.2 Falha visível: a execução termina em erro quando mais de três capitais falham. Verificação: execução forçada com fonte inválida termina vermelha e o site continua com os arquivos anteriores.
 
 ## 8. Prova e acabamento
