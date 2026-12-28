@@ -33,7 +33,7 @@ function aviso(titulo, texto) {
 
 const cidade = CIDADES.find(c => c[0] === slug);
 if (!cidade) aviso('Não encontrei essa cidade.', 'Esta página mostra as 27 capitais do Brasil. Escolha uma:');
-else ler(`dados/${slug}.json`).then(montar, () => aviso(`A previsão de ${cidade[1]} não carregou.`, 'Tente de novo em alguns minutos ou escolha outra capital:'));
+else ler(`dados/${slug}.json`).then(montar).catch(erro => { console.error(erro); aviso(`A previsão de ${cidade[1]} não carregou.`, 'Tente de novo em alguns minutos ou escolha outra capital:'); });
 
 function montar(dado) {
   const nome = dado.cidade.nome, fuso = dado.cidade.fuso_utc;
@@ -106,19 +106,19 @@ function montar(dado) {
   }
 
   // ---- O ano ----
-  const a = dado.ano, h = dias[0];
+  const a = dado.ano, h = dias[0], mesmoAno = a && +h.data.slice(0, 4) === a.ano; // em janeiro a NASA demora uns dias: a régua ainda é do ano que acabou
   if (a && a.max != null && a.min != null) {
     const pos = v => lim((v - a.min) / (a.max - a.min)) * 100;
     $('ano-n').textContent = a.ano;
-    $('ano-max').textContent = virgula(a.max); $('ano-max-dia').textContent = `em ${diaMes(a.max_dia)}, o dia mais quente de ${a.ano} até aqui`;
+    $('ano-max').textContent = virgula(a.max); $('ano-max-dia').textContent = `em ${diaMes(a.max_dia)}, o dia mais quente de ${a.ano}${mesmoAno ? ' até aqui' : ''}`;
     $('ano-min').textContent = virgula(a.min); $('ano-min-dia').textContent = `em ${diaMes(a.min_dia)}, o mais frio`;
-    if (h.max != null) {
+    if (h.max != null && mesmoAno) {
       $('faixa').style.cssText = `bottom:${pos(h.min)}%;height:max(${pos(h.max) - pos(h.min)}%,10px)`;
       $('hoje-na-regua').style.bottom = `${(pos(h.min) + pos(h.max)) / 2}%`;
       $('hoje-na-regua').innerHTML = `${h.data === hoje ? 'Hoje' : curta(h.data)}, de ${grau(h.min)} a ${grau(h.max)}<span>na previsão</span>`;
     } else $('faixa').hidden = true;
     $('ano-nota').textContent = `Extremos de ${a.ano} até ${curta(dado.historico_ate)}, nos dados da NASA POWER, que começam em ${dado.desde}. A previsão vem de outra fonte, o MET Norway, e as duas podem diferir em alguns graus.`;
-    for (const s of dado.selos) {
+    for (const s of dado.selos) if (s.data >= hoje) {
       const p = document.createElement('p'), b = document.createElement('b');
       b.textContent = s.titulo; p.append(b, s.detalhe); $('selos').append(p);
     }
@@ -129,6 +129,8 @@ function montar(dado) {
   let dueloNaTela = false;
   ler('dados/placar.json').then(placar => {
     if (!placar.quente || !placar.fria) return;
+    const brasilia = ms => new Date(ms - 3 * 36e5).toISOString().slice(0, 10), diaPlacar = brasilia(Date.parse(placar.atualizado)); // o robô roda de madrugada: é o mesmo dia nos quatro fusos
+    if (diaPlacar !== brasilia(Date.now())) $('brasil-titulo').textContent = `O Brasil em ${curta(diaPlacar)}`;
     $('duelo').hidden = false;
     $('duelo-nota').textContent = `Entre as ${placar.capitais} capitais com o dia inteiro na previsão.`;
     for (const [id, ponta] of [['quente', placar.quente], ['fria', placar.fria]]) {
@@ -138,7 +140,7 @@ function montar(dado) {
       el.querySelector('.cidade').textContent = `${ponta.nome}, ${ponta.estado}`;
       const pintarLetra = () => el.style.color = rgb(tinta(corEm(lado.estado, .8)));
       pintarLetra(); lados.push(lado);
-      ler(`dados/${ponta.endereco}.json`).then(c => { lado.estado = estado({ condicao: busca.get('condicao') || c.dias[0].condicao, max: ponta.valor }, null, .5, 13); pintarLetra(); ligar(); }, () => {});
+      ler(`dados/${ponta.endereco}.json`).then(c => { lado.estado = estado({ condicao: busca.get('condicao') || c.dias.find(d => d.data === diaPlacar)?.condicao || 'nublado', max: ponta.valor }, null, .5, 13); pintarLetra(); ligar(); }, () => {});
     }
     new IntersectionObserver(v => { dueloNaTela = v[0].isIntersecting; ligar(); }).observe($('duelo'));
   }, () => {});
@@ -165,7 +167,7 @@ function montar(dado) {
       const e = estado(dias[i], dias[i + 1], u, hora);
       ceu.pintar(e, t);
       if (i !== atual) mostrar(i);
-      bloco.style.opacity = Math.min(i === 0 ? 1 : suave(0, .1, u), i === n - 1 ? 1 : suave(1, .88, u)); // o texto some na virada da noite
+      bloco.style.opacity = calmo ? 1 : Math.min(i === 0 ? 1 : suave(0, .1, u), i === n - 1 ? 1 : suave(1, .88, u)); // o texto some na virada da noite
       if (!calmo) bloco.style.transform = `translateY(${((.5 - u) * 3).toFixed(2)}vh)`;
       trilho.style.setProperty('--p', (p / n).toFixed(4));
       $('dica').style.opacity = lim(1 - p * 3);
@@ -181,7 +183,9 @@ function montar(dado) {
   }
   function ligar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
   addEventListener('scroll', rolou, { passive: true });
-  addEventListener('resize', () => { atual = -1; rolou(); });
+  const medirDeNovo = () => { atual = -1; rolou(); };
+  addEventListener('resize', medirDeNovo);
+  document.fonts.ready.then(medirDeNovo); // a fonte chega depois e muda o tamanho dos botões
   document.addEventListener('visibilitychange', ligar);
   rolou();
 }

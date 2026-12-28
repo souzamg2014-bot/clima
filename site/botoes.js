@@ -5,6 +5,12 @@
 //   noite (0 a 1): o LED acende aos poucos conforme escurece.
 import { lim, suave, gota, quadro3d } from './ceu.js';
 
+// Safari antes do 16 e Firefox antes do 112 não têm roundRect.
+CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+  this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
+
 const acaso = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
 // A chama: ruído que sobe, mais forte na base e nas laterais do botão, pintado de vermelho a branco conforme a força.
@@ -14,7 +20,7 @@ float lingua(vec2 px, vec4 q, float f){
   if (f <= 0.) return 0.;
   float alto = 16. + 62. * f, x = (px.x - q.x) / q.z, y = (q.y + 3. - px.y) / alto; // y: 0 no alto do botão, 1 na ponta da chama
   if (x < -.3 || x > 1.3 || y < -.3 || y > 1.7) return 0.;
-  float lados = smoothstep(-.08, .2, x) * smoothstep(1.08, .8, x);
+  float lados = smoothstep(-.08, .2, x) * (1. - smoothstep(.8, 1.08, x));
   float n = fbm(vec2(px.x * .05 + q.x, px.y * .03 + t * 2.4)) * .62 + fbm(vec2(px.x * .12, px.y * .07 + t * 4.1) + 31.) * .38;
   float v = (n * 2. - .42) * lados - y * (1.08 - .22 * f) + (1. - smoothstep(0., .45, y)) * .42 * lados;
   return clamp(v, 0., 1.) * smoothstep(-.07, .02, y); // a chama nasce na borda de cima e não entra no botão

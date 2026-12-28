@@ -23,9 +23,9 @@
 - [x] 4.1 Página da cidade: título, sete dias, selos, hora da atualização, aviso de dado velho, créditos e aviso de uso, lendo `dados/<cidade>.json`. Verificação: abrir no navegador três capitais e um endereço inexistente; conferir em 390 px sem rolagem lateral.
 - [x] 4.2 Troca de cidade e placar do dia na página. Verificação: clicar na capital mais quente do placar leva à página dela.
 - [x] 4.3 Ícones Meteocons da semana, copiando só os usados, com a licença. Verificação: a pasta de ícones tem só os arquivos dos seis grupos e a página não pede ícone a outro site.
-- [ ] 4.4 Direção visual com a skill frontend-design antes de fechar o CSS, com identidade própria (direção "céu vivo" e esboço A, escolhidos pelo Marcelo em 28/12/2026). Verificação: captura de tela no computador e no celular aprovada por ele.
+- [x] 4.4 Direção visual com a skill frontend-design antes de fechar o CSS, com identidade própria (direção "céu vivo" e esboço A, escolhidos pelo Marcelo em 28/12/2026). Verificação: captura de tela no computador e no celular aprovada por ele.
 
-Feito em 28/12/2026 (4.1 a 4.3): `node testes/pagina.prova.mjs` abre três capitais em três fusos, uma cidade inexistente e o placar, em 390 px, sem erro no console e sem pedido para fora do site. A 4.4 espera o Marcelo ver as capturas.
+Feito em 28/12/2026 (4.1 a 4.3): `node testes/pagina.prova.mjs` abre três capitais em três fusos, uma cidade inexistente e o placar, em 390 px, sem erro no console e sem pedido para fora do site. A 4.4 fechou em 28/12/2026: ele viu o vídeo e as capturas da versão 2 e disse "sim, aprovado o visual do clima". Depois disso a revisão de código apontou dez pontos, corrigidos no mesmo dia e provados por `node testes/revisao.prova.mjs`.
 
 ## 5. Pôsteres
 

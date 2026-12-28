@@ -74,7 +74,9 @@ float fbm(vec2 p){ float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * 
 export function quadro3d(fragmento) {
   const tela = document.createElement('canvas'), gl = tela.getContext('webgl', { premultipliedAlpha: true });
   if (!gl) throw new Error('WebGL indisponível');
-  const p = gl.createProgram();
+  let p, onde;
+  function preparar() { // roda de novo quando o navegador devolve o contexto perdido
+  p = gl.createProgram(); onde = {};
   for (const [tipo, texto] of [[gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'], [gl.FRAGMENT_SHADER, RUIDO + fragmento]]) {
     const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s);
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
@@ -83,7 +85,12 @@ export function quadro3d(fragmento) {
   gl.linkProgram(p); gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(p, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  const onde = {}, local = n => onde[n] ??= gl.getUniformLocation(p, n);
+  gl.viewport(0, 0, tela.width, tela.height);
+  }
+  preparar();
+  tela.addEventListener('webglcontextlost', ev => ev.preventDefault()); // sem isso o contexto não volta
+  tela.addEventListener('webglcontextrestored', preparar);
+  const local = n => onde[n] ??= gl.getUniformLocation(p, n);
   // valores: número, lista de 2 a 4 números, ou [tamanho, Float32Array] para lista de vetores (nome com [0])
   function desenhar(larg, alt, valores) {
     if (tela.width !== larg || tela.height !== alt) { tela.width = larg; tela.height = alt; gl.viewport(0, 0, larg, alt); }
@@ -110,7 +117,7 @@ void main(){
   vec2 uv = gl_FragCoord.xy / r; uv.y = 1. - uv.y;                       // 0 no alto da tela
   vec2 p = vec2(uv.x * r.x / r.y * 1.25, uv.y * 2.3) + vec2(3., 1.);       // nuvem mais larga do que alta
   float d = massa(p);
-  d *= mix(1., smoothstep(1.05, .25, uv.y), .55 * (1. - nuvens) + .35 * teto); // céu aberto tem menos nuvem perto do chão; chuva vira teto
+  d *= mix(1., 1. - smoothstep(.25, 1.05, uv.y), .55 * (1. - nuvens) + .35 * teto); // céu aberto tem menos nuvem perto do chão; chuva vira teto
   vec2 passo = (sol - uv) / (length(sol - uv) + .35) * .13;                // um passo na direção do sol, sem salto perto dele
   float atras = massa(p + vec2(passo.x * r.x / r.y * 1.25, passo.y * 2.3));
   float luz = clamp(1. - atras * .8 - d * .22, 0., 1.) * (.82 + .36 * fbm(p * 3.1 + 11.)); // o lado do sol é claro; o miolo e o lado oposto escurecem
@@ -163,7 +170,7 @@ export function criarCeu(tela) {
       c.fillStyle = '#fffbea'; c.beginPath(); c.arc(x, y, R, 0, 7); c.fill();
     }
     if (nuvens && e.nuvens > .02) {
-      const escuro = lim(e.chuva * 1.3), dia = 1 - e.noite, quente = lim(1 - e.sol.y / .74 > .25 ? 0 : 1) * dia; // sol baixo: luz alaranjada
+      const escuro = lim(e.chuva * 1.3), dia = 1 - e.noite, quente = (1 - suave(.1, .4, 1 - e.sol.y / .74)) * dia; // sol baixo: luz alaranjada
       const luzCor = mistura(mistura(mistura([255, 255, 255], [255, 196, 150], quente * .7), [128, 138, 152], escuro), [74, 84, 116], e.noite);
       const sombraCor = mistura(mistura(mistura(e.topo, [150, 170, 200], .55), [52, 60, 74], escuro), [16, 22, 40], e.noite);
       const meio = .5; // metade da resolução: nuvem é macia, e o celular agradece
