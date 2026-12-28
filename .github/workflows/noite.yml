@@ -1,0 +1,31 @@
+name: Robô da noite
+
+on:
+  schedule:
+    - cron: "30 6 * * *" # 03:30 em Brasília: madrugada nos quatro fusos do Brasil
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: robo-da-noite
+
+jobs:
+  noite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes
+        run: python3 -m unittest discover -s robo -p "test_*.py"
+      - name: Busca e calcula
+        env:
+          CLIMA_CONTATO: ${{ secrets.CLIMA_CONTATO }}
+        run: python3 robo/noite.py
+      - name: Grava os dados
+        run: |
+          git config user.name "robo-do-clima"
+          git config user.email "actions@users.noreply.github.com"
+          git add dados site/dados
+          git diff --cached --quiet || git commit -m "Dados de $(date -u +%F)"
+          git push

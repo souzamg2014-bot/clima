@@ -31,7 +31,7 @@ class Noite(unittest.TestCase):
             self.assertEqual((len(dado["dias"]), dado["dias"][0]["data"], dado["ano"]["ano"]), (7, "2026-12-28", 2026))
             self.assertEqual(json.loads((raiz / "site" / "dados" / "placar.json").read_text(encoding="utf-8"))["capitais"], 5)
             acerto = json.loads((raiz / "dados" / "acerto" / "cidade-0.json").read_text(encoding="utf-8"))
-            self.assertIn("2026-12-28", acerto["previstos"])
+            self.assertEqual(list(acerto["previstos"]), ["2026-12-29"])  # amanhã, dia inteiro
 
     def test_cidade_que_nunca_teve_dado_fica_fora_do_placar(self):
         with tempfile.TemporaryDirectory() as pasta:

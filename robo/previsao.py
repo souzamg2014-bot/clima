@@ -37,8 +37,8 @@ def sete_dias(resposta, fuso_utc, hoje):
     O MET Norway responde em UTC: hora a hora no começo e depois em blocos de 6 horas.
     ponytail: o bloco de 6 horas entra inteiro no dia local do meio dele. Se a máxima dos dias
     distantes ficar estranha na Prova, repartir o bloco entre os dois dias.
-    Rodando de madrugada, "hoje" pega o dia quase inteiro; rodando à tarde, a máxima e a mínima
-    de hoje são só das horas que faltam, o que nunca cria selo falso.
+    Rodando de madrugada, "hoje" pega o dia quase inteiro. Rodando mais tarde, hoje sai marcado
+    como parcial: fica fora do placar e da medida entre as fontes.
     """
     fuso, dias = timedelta(hours=fuso_utc), {}
     for ponto in resposta["properties"]["timeseries"]:
@@ -52,7 +52,7 @@ def sete_dias(resposta, fuso_utc, hoje):
         else:
             bloco, meio, temps = {}, hora, [agora]
         local = meio + fuso
-        dia = dias.setdefault(local.date(), {"temps": [], "chuva": 0.0, "grupos": []})
+        dia = dias.setdefault(local.date(), {"temps": [], "chuva": 0.0, "grupos": [], "desde": local.hour})
         dia["temps"] += [t for t in temps if t is not None]
         dia["chuva"] += bloco.get("details", {}).get("precipitation_amount") or 0.0
         if 6 <= local.hour < 18 and grupo(bloco.get("summary", {}).get("symbol_code")):
@@ -63,9 +63,10 @@ def sete_dias(resposta, fuso_utc, hoje):
         dia = dias.get(data)
         if dia and dia["temps"]:
             saida.append({"data": data.isoformat(), "max": round(max(dia["temps"]), 1), "min": round(min(dia["temps"]), 1),
-                          "chuva": round(dia["chuva"], 1), "condicao": condicao(dia["grupos"], dia["chuva"])})
+                          "chuva": round(dia["chuva"], 1), "condicao": condicao(dia["grupos"], dia["chuva"]),
+                          "parcial": dia["desde"] > 6})  # começou depois das 6h: a mínima do dia pode ter ficado de fora
         else:
-            saida.append({"data": data.isoformat(), "max": None, "min": None, "chuva": None, "condicao": None})
+            saida.append({"data": data.isoformat(), "max": None, "min": None, "chuva": None, "condicao": None, "parcial": False})
     return saida
 
 

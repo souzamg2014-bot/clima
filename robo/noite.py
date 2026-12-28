@@ -29,12 +29,13 @@ def uma_cidade(cidade, quem, agora, raiz):
     hoje = hoje_local(cidade, agora)
     resumo, maximas, minimas = historico.atualizar_cidade(cidade, agora.date(), pasta=raiz / "dados" / "historico")
     dias = previsao.sete_dias(previsao.buscar(cidade, quem), cidade["fuso_utc"], hoje)
-    # guarda o que foi previsto para hoje e mede contra o que a NASA já publicou
+    # mede o que foi previsto contra o que a NASA já publicou
     arquivo = raiz / "dados" / "acerto" / f"{cidade['endereco']}.json"
     acerto = ler(arquivo, {"previstos": {}, "medidas": {}})
     acerto["medidas"].update(selos.medir(acerto["previstos"], maximas, minimas))
-    if dias[0]["max"] is not None:
-        acerto["previstos"][dias[0]["data"]] = {"max": dias[0]["max"], "min": dias[0]["min"]}
+    # guarda a previsão de amanhã, que é sempre um dia inteiro (hoje pode estar pela metade)
+    if dias[1]["max"] is not None:
+        acerto["previstos"][dias[1]["data"]] = {"max": dias[1]["max"], "min": dias[1]["min"]}
     corte = (hoje - timedelta(days=120)).isoformat()
     acerto = {k: {d: v for d, v in acerto[k].items() if d >= corte} for k in ("previstos", "medidas")}
     gravar(arquivo, acerto)
@@ -60,7 +61,7 @@ def rodar(cidades, quem, agora, raiz=RAIZ, pausa=1):
     for cidade in cidades:
         dado = ler(raiz / "site" / "dados" / f"{cidade['endereco']}.json")
         em_dia = dado and dado["dias"][0]["data"] == hoje_local(cidade, agora).isoformat()
-        capitais.append((cidade, dado["dias"][0] if em_dia else None))
+        capitais.append((cidade, dado["dias"][0] if em_dia and not dado["dias"][0].get("parcial") else None))
     gravar(raiz / "site" / "dados" / "placar.json", {"atualizado": agora.isoformat(timespec="seconds"), **selos.placar(capitais)})
     return falhas
 

@@ -62,7 +62,12 @@ class SeteDias(unittest.TestCase):
     def test_dia_sem_dado_sai_sem_numero(self):
         dias = sete_dias({"properties": {"timeseries": [hora("2026-12-28T15:00:00Z", 30.0)]}}, -3, HOJE)
         self.assertEqual(dias[0]["max"], 30.0)
-        self.assertEqual(dias[3], {"data": "2026-12-31", "max": None, "min": None, "chuva": None, "condicao": None})
+        self.assertEqual(dias[3], {"data": "2026-12-31", "max": None, "min": None, "chuva": None, "condicao": None, "parcial": False})
+        self.assertTrue(dias[0]["parcial"])  # só tem dado a partir do meio-dia: fica fora do placar
+
+    def test_dia_que_comeca_de_madrugada_nao_e_parcial(self):
+        dias = sete_dias(amostra("sao-paulo"), -3, HOJE)
+        self.assertEqual([d["parcial"] for d in dias], [False] * 7)
 
 
 if __name__ == "__main__":
