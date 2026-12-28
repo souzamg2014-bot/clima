@@ -15,7 +15,7 @@ A previsão do tempo fala da cidade inteira, e quem mora nela quer saber como es
 - Um robô que roda toda noite, busca os dados, faz as contas e grava um arquivo pronto por cidade. O visitante nunca chama a fonte do tempo.
 - Uma seção no site do Marcelo que leva para o site do clima.
 
-Fora desta mudança: relatos por bairro (fase 2) e fotos (fase 3).
+Fora desta mudança: relatos por bairro, só com texto (fase 2). Foto nos relatos saiu do projeto em 27/12/2026.
 
 ## Capabilities
 
