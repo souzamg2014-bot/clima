@@ -51,7 +51,6 @@ p = await abrir('?cidade=sao-paulo&hora=14', () => { delete CanvasRenderingConte
 await espera(500);
 assert.deepEqual(p.erros, []);
 assert.ok(await p.evaluate(() => { const c = document.getElementById('efeitos'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) return true; return false; }), 'os botões foram desenhados');
-await p.screenshot({ path: 'sem-roundrect.png' });
 await p.close();
 await b.close();
 console.log('As correções da revisão passaram.');
