@@ -1,0 +1,15 @@
+{
+  "name": "ferramentas",
+  "version": "1.0.0",
+  "description": "Ferramentas de apoio do case do clima. Não fazem parte do site.",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@fission-ai/openspec": "2.4.2",
+    "@meteocons/svg": "0.1.0"
+  },
+  "private": true,
+  "overrides": {
+    "tar": "8.2.3"
+  }
+}
