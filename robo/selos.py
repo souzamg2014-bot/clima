@@ -70,6 +70,9 @@ def placar(capitais):
     com_dado = [(c, d) for c, d in capitais if d and d["max"] is not None]
     if not com_dado:
         return {"capitais": 0, "quente": None, "fria": None}
-    ficha = lambda c, d, campo: {"nome": c["nome"], "endereco": c["endereco"], "estado": c["estado"], "valor": d[campo]}
+    # condição, chuva e vento vão junto: o mapa do Brasil só mostra chuva e vento na ponta fria quando o dia tem
+    ficha = lambda c, d, campo: {"nome": c["nome"], "endereco": c["endereco"], "estado": c["estado"], "valor": d[campo],
+                                 "condicao": d.get("condicao"), "chuva": d.get("chuva"), "vento": d.get("vento")}
     quente, fria = max(com_dado, key=lambda par: par[1]["max"]), min(com_dado, key=lambda par: par[1]["min"])
-    return {"capitais": len(com_dado), "quente": ficha(*quente, "max"), "fria": ficha(*fria, "min")}
+    return {"capitais": len(com_dado), "quente": ficha(*quente, "max"), "fria": ficha(*fria, "min"),
+            "todas": [{"endereco": c["endereco"], "max": d["max"], "min": d["min"]} for c, d in com_dado]}

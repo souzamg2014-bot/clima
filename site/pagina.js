@@ -2,6 +2,7 @@
 // Para conferir cenas: ?hora=14 fixa a hora local e ?condicao=chuva troca a condição de todos os dias.
 import { criarCeu, estado, corEm, tinta, rgb, lim, suave, CLARA } from './ceu.js';
 import { criarBotoes } from './botoes.js';
+import { criarBrasil, VENTO_FORTE } from './brasil.js';
 
 const CIDADES = [["aracaju","Aracaju","SE"],["belem","Belém","PA"],["belo-horizonte","Belo Horizonte","MG"],["boa-vista","Boa Vista","RR"],["brasilia","Brasília","DF"],["campo-grande","Campo Grande","MS"],["cuiaba","Cuiabá","MT"],["curitiba","Curitiba","PR"],["florianopolis","Florianópolis","SC"],["fortaleza","Fortaleza","CE"],["goiania","Goiânia","GO"],["joao-pessoa","João Pessoa","PB"],["macapa","Macapá","AP"],["maceio","Maceió","AL"],["manaus","Manaus","AM"],["natal","Natal","RN"],["palmas","Palmas","TO"],["porto-alegre","Porto Alegre","RS"],["porto-velho","Porto Velho","RO"],["recife","Recife","PE"],["rio-branco","Rio Branco","AC"],["rio-de-janeiro","Rio de Janeiro","RJ"],["salvador","Salvador","BA"],["sao-luis","São Luís","MA"],["sao-paulo","São Paulo","SP"],["teresina","Teresina","PI"],["vitoria","Vitória","ES"]];
 // Capitais que já têm mapa em mapas/, com a cor de fundo do pôster e a cor da letra.
@@ -125,23 +126,28 @@ function montar(dado) {
   } else $('ano').hidden = true;
 
   // ---- O Brasil hoje ----
-  const lados = [];
-  let dueloNaTela = false;
-  ler('dados/placar.json').then(placar => {
+  let brasil = null, dueloNaTela = false;
+  Promise.all([ler('dados/placar.json'), ler('brasil.json').catch(() => null)]).then(([placar, geo]) => { // sem o mapa, os cartões continuam
     if (!placar.quente || !placar.fria) return;
+    $('duelo').hidden = false;
     const brasilia = ms => new Date(ms - 3 * 36e5).toISOString().slice(0, 10), diaPlacar = brasilia(Date.parse(placar.atualizado)); // o robô roda de madrugada: é o mesmo dia nos quatro fusos
     if (diaPlacar !== brasilia(Date.now())) $('brasil-titulo').textContent = `O Brasil em ${curta(diaPlacar)}`;
-    $('duelo').hidden = false;
     $('duelo-nota').textContent = `Entre as ${placar.capitais} capitais com o dia inteiro na previsão.`;
+    const f = placar.fria; // para conferir os efeitos: ?condicao=chuva e ?vento=35 valem para a ponta fria
+    if (busca.has('condicao')) f.condicao = busca.get('condicao');
+    if (busca.has('vento')) f.vento = +busca.get('vento');
     for (const [id, ponta] of [['quente', placar.quente], ['fria', placar.fria]]) {
-      const el = $(id), lado = { ceu: criarCeu(el.querySelector('canvas')), estado: estado({ condicao: 'nublado', max: ponta.valor }, null, .5, 13) };
+      const el = $(id);
       el.href = `?cidade=${ponta.endereco}`;
       el.querySelector('b').textContent = grau(ponta.valor); el.querySelector('b').style.setProperty('--peso', peso(ponta.valor));
       el.querySelector('.cidade').textContent = `${ponta.nome}, ${ponta.estado}`;
-      const pintarLetra = () => el.style.color = rgb(tinta(corEm(lado.estado, .8)));
-      pintarLetra(); lados.push(lado);
-      ler(`dados/${ponta.endereco}.json`).then(c => { lado.estado = estado({ condicao: busca.get('condicao') || c.dias.find(d => d.data === diaPlacar)?.condicao || 'nublado', max: ponta.valor }, null, .5, 13); pintarLetra(); ligar(); }, () => {});
+      el.querySelector('.porque').textContent = (FRASE[ponta.condicao] || 'Tempo sem descrição') + (id === 'fria' && ponta.vento >= VENTO_FORTE ? `, com vento de ${ponta.vento} km/h.` : '.');
+      el.insertAdjacentHTML('afterbegin', icone(ponta));
+      const numero = document.createElement('b'); numero.textContent = grau(ponta.valor); const nome = document.createElement('span'); nome.className = 'nome'; nome.textContent = ponta.nome;
+      $('ficha-' + id).replaceChildren(nome, numero);
     }
+    if (!geo) { $('brasil-area').hidden = $('brasil-mapa').hidden = true; return; }
+    brasil = criarBrasil($('brasil-mapa'), geo, placar, { area: $('brasil-area'), fichas: [$('ficha-quente'), $('ficha-fria')], cartoes: [$('quente'), $('fria')] });
     new IntersectionObserver(v => { dueloNaTela = v[0].isIntersecting; ligar(); }).observe($('duelo'));
   }, () => {});
 
@@ -178,7 +184,7 @@ function montar(dado) {
         if (s !== x[2]) { x[2] = s; x[0].style.color = s; if (x[0] === trilho) trilho.classList.toggle('clara', cor === CLARA); }
       }
     }
-    if (dueloNaTela) for (const l of lados) l.ceu.pintar(l.estado, t);
+    if (dueloNaTela && brasil) brasil.pintar(t);
     if (!calmo && !document.hidden && (naTela || dueloNaTela)) ligar(); // para com a aba oculta e fora da tela
   }
   function ligar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }

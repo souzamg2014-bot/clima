@@ -52,8 +52,9 @@ def sete_dias(resposta, fuso_utc, hoje):
         else:
             bloco, meio, temps = {}, hora, [agora]
         local = meio + fuso
-        dia = dias.setdefault(local.date(), {"temps": [], "chuva": 0.0, "grupos": [], "desde": local.hour})
+        dia = dias.setdefault(local.date(), {"temps": [], "chuva": 0.0, "grupos": [], "ventos": [], "desde": local.hour})
         dia["temps"] += [t for t in temps if t is not None]
+        dia["ventos"] += [v for v in [dado["instant"]["details"].get("wind_speed")] if v is not None]
         dia["chuva"] += bloco.get("details", {}).get("precipitation_amount") or 0.0
         if 6 <= local.hour < 18 and grupo(bloco.get("summary", {}).get("symbol_code")):
             dia["grupos"].append(grupo(bloco["summary"]["symbol_code"]))
@@ -64,9 +65,10 @@ def sete_dias(resposta, fuso_utc, hoje):
         if dia and dia["temps"]:
             saida.append({"data": data.isoformat(), "max": round(max(dia["temps"]), 1), "min": round(min(dia["temps"]), 1),
                           "chuva": round(dia["chuva"], 1), "condicao": condicao(dia["grupos"], dia["chuva"]),
+                          "vento": round(max(dia["ventos"]) * 3.6) if dia["ventos"] else None,  # a maior rajada média do dia, em km/h (o MET manda em m/s)
                           "parcial": dia["desde"] > 6})  # começou depois das 6h: a mínima do dia pode ter ficado de fora
         else:
-            saida.append({"data": data.isoformat(), "max": None, "min": None, "chuva": None, "condicao": None, "parcial": False})
+            saida.append({"data": data.isoformat(), "max": None, "min": None, "chuva": None, "condicao": None, "vento": None, "parcial": False})
     return saida
 
 

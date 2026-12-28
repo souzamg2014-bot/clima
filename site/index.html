@@ -78,12 +78,42 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #selos p{max-width:58ch;margin-top:1.25rem;padding-left:.9rem;border-left:4px solid #ffc24a}
 #selos b{display:block}
 
-#brasil{background:#0a1226;padding-top:0}
-.duelo{display:grid;grid-template-columns:1fr 1fr;margin:2.5rem calc(-1*clamp(1.25rem,4vw,3.5rem)) 1.25rem}
-.lado{position:relative;min-height:min(70vh,34rem);display:grid;align-content:end;padding:1.25rem clamp(1rem,3vw,2.5rem);text-decoration:none;overflow:hidden;isolation:isolate}
-.lado canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.lado b{font-size:clamp(4.5rem,19vw,12rem);line-height:.85;letter-spacing:-.045em;font-weight:var(--peso,700);margin:.08em 0 .12em -.04em;font-variant-numeric:tabular-nums}
-.lado .cidade{font-weight:700;font-size:1.125rem;text-decoration:underline;text-underline-offset:.2em}
+#brasil{background:#0a1226;padding-top:0;overflow:hidden}
+#brasil-titulo,#duelo-nota{position:relative;z-index:1}
+/* A tela do mapa passa por trás de tudo e vaza até a borda da seção: é a luz que os cartões de vidro desfocam. */
+.duelo{position:relative;display:grid;gap:1.25rem;align-items:center;margin:2rem 0 1.25rem;--beira:clamp(1.25rem,4vw,3.5rem)}
+#brasil-mapa{position:absolute;left:calc(-1*var(--beira));top:-4rem;width:calc(100% + 2*var(--beira));height:calc(100% + 8rem);pointer-events:none;
+  -webkit-mask-image:linear-gradient(#0000,#000 4rem,#000 calc(100% - 4rem),#0000);mask-image:linear-gradient(#0000,#000 4rem,#000 calc(100% - 4rem),#0000)}
+.area{position:relative;width:100%;max-width:42rem;aspect-ratio:1000/1027;justify-self:center}
+.vidro{color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 40%,rgba(255,255,255,.09));
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 28px rgba(255,255,255,.05),0 26px 50px -22px rgba(0,0,0,.75)}
+.ficha{position:absolute;transform:translate(var(--dx,0%),-50%);display:flex;align-items:baseline;gap:.4rem;padding:.2rem .7rem .3rem;border-radius:999px;white-space:nowrap;font-size:.8125rem;font-weight:600}
+.ficha[hidden]{display:none}
+.ficha b{font-size:clamp(1.125rem,2.8vw,1.5rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(max-width:40rem){.ficha .nome{display:none}}
+.escala{position:absolute;left:0;bottom:3%;display:grid;gap:.3rem;font-size:.8125rem;font-weight:600;opacity:.88}
+.escala i{width:8.5rem;height:.4rem;border-radius:999px;background:linear-gradient(90deg,rgb(111,195,255),rgb(255,214,110),rgb(255,96,36))}
+.escala span{display:flex;justify-content:space-between}
+.pontas{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.lado{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:13.5rem;padding:1.1rem 1.1rem 1.15rem;border-radius:1.6rem;text-decoration:none;overflow:hidden;isolation:isolate;transition:transform .3s}
+.lado::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(95% 75% at 100% 0%,var(--tom),transparent 72%);opacity:.5} /* a cor que entra pelo canto */
+.lado::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:-1;background:linear-gradient(rgba(255,255,255,.13),transparent)} /* o reflexo no alto do vidro */
+.lado:hover,.lado:focus-visible{transform:translateY(-3px)}
+#quente{--tom:rgba(255,110,30,.8);--a:#fff6e6;--b:#ff9a3d;--brilho:rgba(255,120,30,.55)}
+#fria{--tom:rgba(70,170,255,.75);--a:#fff;--b:#8fd2ff;--brilho:rgba(90,180,255,.5)}
+.lado .rotulo{display:flex;align-items:baseline;gap:.5rem;font-weight:650;max-width:calc(100% - 2.9rem);min-height:2.6em}
+.lado .rotulo::before{content:"";flex:none;translate:0 -.1em;width:.5rem;height:.5rem;border-radius:50%;background:var(--b);box-shadow:0 0 10px 2px var(--brilho)}
+.lado picture{position:absolute;right:.8rem;top:.8rem}.lado picture img{display:block;width:2.5rem;height:2.5rem;filter:invert(1) drop-shadow(0 0 6px var(--brilho))}
+.lado b{font-size:clamp(4rem,17vw,8.5rem);line-height:.85;letter-spacing:-.045em;font-weight:var(--peso,700);margin:.1em 0 .1em -.04em;padding-right:.06em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(175deg,var(--a) 28%,var(--b) 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 20px var(--brilho))}
+.lado .cidade{font-weight:700;font-size:1.125rem}
+.lado .porque{font-size:.9375rem;opacity:.88;margin-bottom:.9rem}
+.lado .ver{display:flex;align-items:center;gap:.45rem;margin-top:auto;padding:.4rem .8rem;border-radius:999px;font-size:.875rem;font-weight:650;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+.lado .ver::after{content:"";width:.4rem;height:.4rem;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);transition:translate .3s}
+.lado:hover .ver::after{translate:3px 0}
+@media(min-width:60rem){.duelo{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:3rem}.pontas{grid-template-columns:1fr;gap:1rem}.lado{min-height:15rem;padding:1.5rem 1.75rem}.lado .rotulo{min-height:0}.lado picture{right:1.4rem;top:1.3rem}.lado picture img{width:3.25rem;height:3.25rem}}
+@media(prefers-reduced-motion:reduce){.lado,.lado .ver::after{transition:none}}
 #brasil h3{font-size:1.25rem;margin:3rem 0 1rem}
 .capitais{columns:2;column-gap:2rem;max-width:44rem}
 .capitais a{display:block;padding:.55rem 0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);break-inside:avoid}
@@ -158,8 +188,16 @@ dialog button{min-height:2.75rem;padding:0 1.25rem;border-radius:999px;backgroun
   <section id="brasil" class="capitulo">
     <h2 id="brasil-titulo">O Brasil hoje</h2>
     <div class="duelo" id="duelo" hidden>
-      <a class="lado" id="quente"><canvas aria-hidden="true"></canvas><span>A maior máxima</span><b></b><span class="cidade"></span></a>
-      <a class="lado" id="fria"><canvas aria-hidden="true"></canvas><span>A menor mínima</span><b></b><span class="cidade"></span></a>
+      <canvas id="brasil-mapa" aria-hidden="true"></canvas>
+      <div class="area" id="brasil-area" role="img" aria-label="Mapa do Brasil com fogo na capital de maior máxima e gelo na de menor mínima">
+        <span class="ficha vidro" id="ficha-quente"></span>
+        <span class="ficha vidro" id="ficha-fria"></span>
+        <p class="escala">Máxima de cada capital<i></i><span><span>18°</span><span>40°</span></span></p>
+      </div>
+      <div class="pontas">
+        <a class="lado vidro" id="quente"><span class="rotulo">A maior máxima</span><b></b><span class="cidade"></span><span class="porque"></span><span class="ver">Ver a semana</span></a>
+        <a class="lado vidro" id="fria"><span class="rotulo">A menor mínima</span><b></b><span class="cidade"></span><span class="porque"></span><span class="ver">Ver a semana</span></a>
+      </div>
     </div>
     <p class="nota" id="duelo-nota"></p>
     <h3>Todas as capitais</h3>
@@ -175,7 +213,7 @@ dialog button{min-height:2.75rem;padding:0 1.25rem;border-radius:999px;backgroun
 
 <footer>
   <p id="atualizado"></p>
-  <p>Previsão do MET Norway. Histórico da NASA POWER, com dados desde 1981. Mapas com dados do OpenStreetMap (© OpenStreetMap contributors). Ícones do Meteocons.</p>
+  <p>Previsão do MET Norway. Histórico da NASA POWER, com dados desde 1981. Mapas com dados do OpenStreetMap (© OpenStreetMap contributors). Contorno dos estados: IBGE. Ícones do Meteocons.</p>
   <p>Site de demonstração. A previsão vale para a cidade inteira e pode errar: não use esta página para decidir nada em situação de risco.</p>
 </footer>
 

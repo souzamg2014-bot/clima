@@ -60,9 +60,10 @@ class MargemEPlacar(unittest.TestCase):
 
     def test_placar_ignora_capital_sem_dado(self):
         c = lambda n: {"nome": n, "endereco": n.lower(), "estado": "XX"}
-        d = lambda mx, mn: {"data": "2026-12-28", "max": mx, "min": mn}
+        d = lambda mx, mn: {"data": "2026-12-28", "max": mx, "min": mn, "condicao": "chuva", "chuva": 4.0, "vento": 31}
         p = placar([(c("Cuiaba"), d(38.0, 24.0)), (c("Curitiba"), d(22.0, 12.0)), (c("Manaus"), None), (c("Recife"), d(None, None))])
         self.assertEqual((p["capitais"], p["quente"]["nome"], p["quente"]["valor"], p["fria"]["nome"], p["fria"]["valor"]), (2, "Cuiaba", 38.0, "Curitiba", 12.0))
+        self.assertEqual((p["fria"]["condicao"], p["fria"]["vento"], [t["endereco"] for t in p["todas"]]), ("chuva", 31, ["cuiaba", "curitiba"]))
         self.assertEqual(placar([(c("Manaus"), None)]), {"capitais": 0, "quente": None, "fria": None})
 
 

@@ -44,6 +44,29 @@ await Promise.all([p.waitForNavigation({ waitUntil: 'networkidle0' }), p.evaluat
 assert.ok(p.url().endsWith('?cidade=' + quente), 'o lado quente abre ' + quente + ': ' + p.url());
 await p.close();
 
+// 3b. O mapa do Brasil é desenhado; chuva e vento na ponta fria só aparecem no texto quando o dia tem.
+for (const [q, esperado] of [['?condicao=limpo&vento=5', 'Céu limpo.'], ['?condicao=chuva&vento=35', 'Dia de chuva, com vento de 35 km/h.'], ['?condicao=limpo&vento=20', 'Céu limpo, com vento de 20 km/h.']]) {
+  p = await abrir(q);
+  await p.evaluate(() => document.getElementById('duelo').scrollIntoView()); await new Promise(r => setTimeout(r, 700));
+  assert.equal(await p.$eval('#fria .porque', e => e.textContent), esperado, q);
+  assert.ok(await p.$eval('#brasil-mapa', c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n > c.width * c.height * .2; }), 'o mapa do Brasil ocupa a tela dele: ' + q);
+  assert.ok(await p.evaluate(() => [...document.querySelectorAll('.ficha')].every(f => { const a = f.getBoundingClientRect(); return a.width > 0 && a.left >= 0 && a.right <= innerWidth; })), 'as fichas com o número cabem na tela: ' + q);
+  await p.close();
+}
+
+// 3c. Sem o arquivo do mapa, os dois cartões continuam. Com uma capital só nas duas pontas, fica uma ficha.
+p = await b.newPage(); await p.setRequestInterception(true);
+p.on('request', r => r.url().endsWith('brasil.json') ? r.respond({ status: 404, body: '' }) : r.continue());
+await p.goto(base, { waitUntil: 'networkidle0' });
+assert.ok(await p.evaluate(() => !document.getElementById('duelo').hidden && document.getElementById('brasil-area').hidden && document.querySelector('#quente b').textContent.endsWith('°')), 'sem brasil.json os cartões aparecem e o mapa some');
+await p.close();
+p = await b.newPage(); await p.setRequestInterception(true);
+p.on('request', async r => { if (!r.url().endsWith('placar.json')) return r.continue(); const j = await (await fetch(r.url())).json(); j.fria = { ...j.quente }; r.respond({ contentType: 'application/json', body: JSON.stringify(j) }); });
+await p.goto(base, { waitUntil: 'networkidle0' });
+await p.evaluate(() => document.getElementById('duelo').scrollIntoView()); await new Promise(r => setTimeout(r, 500));
+assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.ficha')].map(f => f.hidden)), [false, true], 'uma capital só nas duas pontas: só a ficha quente');
+await p.close();
+
 // 4. Condição desconhecida e os efeitos nos botões: molhado com chuva, brasa acima de 30, LED de noite.
 p = await abrir('?condicao=granizo&hora=12');
 assert.ok(await p.evaluate(() => document.getElementById('frase').textContent.startsWith('Tempo sem descrição')), 'condição desconhecida não quebra');
@@ -80,5 +103,5 @@ assert.ok(await p.evaluate(() => window.quadros) - oculto0 <= 1, 'com a aba ocul
 await outra.close(); await p.close();
 
 assert.deepEqual(erros, [], 'erros no console ou pedidos para fora');
-console.log('A página passou: 3 capitais, cidade inexistente, placar, efeitos, menos movimento e aba oculta.');
+console.log('A página passou: 3 capitais, cidade inexistente, placar, mapa do Brasil, efeitos, menos movimento e aba oculta.');
 await b.close();
