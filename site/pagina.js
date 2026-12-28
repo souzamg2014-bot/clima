@@ -63,7 +63,8 @@ function montar(dado) {
     if (d.max == null) return 'A previsão deste dia não chegou.';
     const mm = d.chuva || 0, molhado = d.condicao === 'chuva' || d.condicao === 'tempestade';
     const chuva = mm >= 1 ? `, com ${Math.round(mm)} mm ${molhado ? 'previstos' : 'de chuva'}` : mm > 0 ? `, com menos de 1 mm ${molhado ? 'previsto' : 'de chuva'}` : molhado ? '' : ', sem chuva prevista';
-    return `${FRASE[d.condicao] || 'Tempo sem descrição'}${chuva}. Mínima de ${grau(d.min)}.` + (d.parcial ? ' Parte do dia já tinha passado quando a previsão foi feita.' : '');
+    // com as horas, o número grande é o da hora: a máxima do dia passa para a frase
+    return `${FRASE[d.condicao] || 'Tempo sem descrição'}${chuva}. ${d.horas?.length ? `Máxima de ${grau(d.max)}, mínima` : 'Mínima'} de ${grau(d.min)}.` + (d.parcial ? ' Parte do dia já tinha passado quando a previsão foi feita.' : '');
   };
   const icone = d => { const n = ICONE[d.condicao] || 'not-available';
     return `<picture><source media="(prefers-reduced-motion: reduce)" srcset="icones/parado/${n}.svg"><img src="icones/${n}.svg" alt="" width="32" height="32"></picture>`; };
@@ -81,22 +82,41 @@ function montar(dado) {
     scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (+b.dataset.i + .45) / dias.length, behavior: calmo ? 'auto' : 'smooth' });
   };
 
-  let tintas = [], vidros = [], atual = -1;
+  // A temperatura de cada hora. A fonte manda de hora em hora nos primeiros dias e a cada 6 horas depois:
+  // entre dois pontos a página calcula o valor do meio. Sem ponto por perto, fica a máxima do dia.
+  const serie = dias.flatMap((d, k) => (d.horas || []).map(([h, g]) => [k * 24 + h, g]));
+  const grauNa = x => {
+    const j = serie.findIndex(s => s[0] >= x), a = serie[(j < 0 ? serie.length : j) - 1], b = serie[j];
+    if (a && b && b[0] - a[0] <= 6) return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    const perto = [a, b].find(s => s && Math.abs(s[0] - x) <= 1.5);
+    return perto ? perto[1] : null;
+  };
+  $('relogio').hidden = !serie.length;
+  let tintas = [], vidros = [], atual = -1, visto = '';
+  function naHora(i, hora) { // o relógio, o título e o número grande acompanham a hora da rolagem
+    const d = dias[i], cheia = Math.floor(hora), h = cheia % 24, g = grauNa(i * 24 + cheia), valor = g ?? d.max, // a temperatura é a da hora cheia que está escrita
+          texto = `${i} ${h} ${valor == null ? '' : Math.round(valor)}`;
+    $('relogio').style.setProperty('--a', ((hora - 12) * 15).toFixed(1) + 'deg');
+    if (texto === visto) return;
+    visto = texto;
+    $('relogio').querySelector('b').textContent = h + 'h';
+    $('quando').textContent = titulo(d) + (g == null ? '' : `, às ${h}h`);
+    $('max').textContent = valor == null ? 'sem dado' : grau(valor);
+    $('max').classList.toggle('sem', valor == null);
+    if (valor != null) $('max').style.setProperty('--peso', peso(valor));
+  }
   function mostrar(i) {
     const d = dias[atual = i], selo = dado.selos.find(s => s.data === d.data);
-    $('quando').textContent = titulo(d);
-    $('max').textContent = d.max == null ? 'sem dado' : grau(d.max);
-    $('max').classList.toggle('sem', d.max == null);
-    if (d.max != null) $('max').style.setProperty('--peso', peso(d.max));
     $('frase').textContent = frase(d);
     $('selo').hidden = !selo; if (selo) $('selo').textContent = selo.titulo;
     trilho.querySelectorAll('button').forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
     const p0 = palco.getBoundingClientRect(); // onde cada texto está, para escolher a tinta pelo céu atrás dele
     tintas = [...palco.querySelectorAll('[data-tinta]')].map(el => { const r = el.getBoundingClientRect(); return [el, (r.top + r.height / 2 - p0.top) / p0.height, tintas.find(x => x[0] === el)?.[2]]; });
     vidros = [$('trocar'), ...trilho.querySelectorAll('button')].map((el, k) => { // onde está cada botão, para desenhar o vidro dele
-      const r = el.getBoundingClientRect(), dia = k ? dias[k - 1] : d;
-      return { x: r.left - p0.left, y: r.top - p0.top, w: r.width, h: r.height, raio: k ? 14 : r.height / 2, ...efeito(dia), atual: !k || k - 1 === i };
+      const r = el.getBoundingClientRect(), dia = dias[k - 1];
+      return { x: r.left - p0.left, y: r.top - p0.top, w: r.width, h: r.height, raio: k ? 14 : r.height / 2, ...(k ? efeito(dia) : { agua: 0, calor: 0 }), atual: !k || k - 1 === i }; // o seletor de cidade é só vidro: pingo e fogo ficam nos dias
     });
+    if (serie.length) { const r = $('relogio').getBoundingClientRect(); vidros.push({ x: r.left - p0.left, y: r.top - p0.top, w: r.width, h: r.height, raio: r.height / 2, agua: efeito(d).agua, calor: 0, atual: true }); } // o relógio é de vidro como os botões, sem pegar fogo
   }
 
   // ---- O mapa ----
@@ -172,8 +192,9 @@ function montar(dado) {
       const hora = i === 0 ? horaAgora + ((horaAgora < 19 ? 19 : 24) - horaAgora) * u : 5 + 14 * u; // rolar é o dia passando
       const e = estado(dias[i], dias[i + 1], u, hora);
       ceu.pintar(e, t);
+      naHora(i, hora);
       if (i !== atual) mostrar(i);
-      bloco.style.opacity = calmo ? 1 : Math.min(i === 0 ? 1 : suave(0, .1, u), i === n - 1 ? 1 : suave(1, .88, u)); // o texto some na virada da noite
+      bloco.style.opacity = $('relogio').style.opacity = calmo ? 1 : Math.min(i === 0 ? 1 : suave(0, .1, u), i === n - 1 ? 1 : suave(1, .88, u)); // o texto e o relógio somem na virada da noite
       if (!calmo) bloco.style.transform = `translateY(${((.5 - u) * 3).toFixed(2)}vh)`;
       trilho.style.setProperty('--p', (p / n).toFixed(4));
       $('dica').style.opacity = lim(1 - p * 3);

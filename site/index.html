@@ -31,11 +31,24 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #velho{font-size:.875rem;font-weight:600;text-align:right;max-width:14rem}
 .dia{align-self:end;padding-bottom:1.25rem;will-change:opacity,transform}
 #quando{font-size:clamp(1.125rem,2.2vw,1.5rem);font-weight:600}
-#max{display:block;font-size:clamp(9rem,46vw,25rem);line-height:.82;letter-spacing:-.045em;margin:.06em 0 .1em -.045em;
+#max{display:block;font-size:clamp(7rem,min(46vw,44svh),25rem);line-height:.82;letter-spacing:-.045em;margin:.06em 0 .1em -.045em;
   font-weight:var(--peso,600);font-variant-numeric:tabular-nums;transition:font-weight .5s,color .35s}
 #max.sem{font-size:clamp(3rem,13vw,7rem);letter-spacing:-.02em;margin-left:0}
 #frase{font-size:clamp(1.0625rem,2vw,1.375rem);font-weight:500;max-width:34ch}
 #selo{margin-top:.75rem;font-size:1rem;font-weight:700;max-width:34ch;padding-left:.75rem;border-left:4px solid currentColor}
+/* O relógio de 24 horas: meio-dia no alto, o ponto anda como o sol. O vidro dele é desenhado em botoes.js, com os outros. */
+#relogio{position:absolute;left:50%;top:clamp(4.25rem,9vh,5.5rem);width:clamp(6.5rem,min(30vw,22svh),12rem);aspect-ratio:1;translate:-50% 0;border-radius:50%;display:grid;place-content:center;justify-items:center;transition:color .35s}
+#relogio[hidden]{display:none}
+#relogio::before{content:"";position:absolute;inset:6%;border-radius:50%;opacity:.75;background:repeating-conic-gradient(from -.7deg,currentColor 0 1.4deg,transparent 1.4deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 88%,#000 89%);mask:radial-gradient(closest-side,transparent 88%,#000 89%)}
+#relogio i{position:absolute;inset:6%;rotate:var(--a,0deg)}
+#relogio i::after{content:"";position:absolute;left:50%;top:0;width:.85rem;height:.85rem;translate:-50% -30%;border-radius:50%;background:#ffd35c;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 14px 4px rgba(255,200,80,.8)}
+.noite #relogio i::after{background:#e8f6ff;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 14px 4px rgba(120,220,255,.85)}
+#relogio span{position:absolute;font-size:.75rem;font-weight:700;opacity:.8;font-variant-numeric:tabular-nums}
+#relogio .n12{top:19%;left:50%;translate:-50% 0}#relogio .n0{bottom:19%;left:50%;translate:-50% 0}#relogio .n6{left:20%;top:50%;translate:0 -50%}#relogio .n18{right:20%;top:50%;translate:0 -50%}
+#relogio b{font-size:clamp(1.4rem,min(6.6vw,5svh),2.75rem);line-height:1;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#relogio small{font-size:.6875rem;font-weight:600;opacity:.8;margin-top:.15rem}
+@media(min-width:60rem){#relogio{top:clamp(1.5rem,5vh,3rem)}}
 #dica{font-size:.9375rem;font-weight:500;padding-bottom:.6rem;transition:color .35s}
 #trilho{display:grid;grid-template-columns:repeat(var(--dias,7),1fr);max-width:44rem;position:relative;padding-top:.5rem}
 #trilho::before,#trilho::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:currentColor;opacity:.25}
@@ -50,7 +63,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* Vidro, pingos, fogo e LED são desenhados em botoes.js, na tela #efeitos: por cima do céu, por baixo do texto. */
 #efeitos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .palco>:not(canvas){position:relative;z-index:1}
-.noite #trocar,.noite #trilho button{opacity:1;color:#eafcff!important;text-shadow:0 0 8px rgba(120,230,255,.8)}
+.noite #relogio,.noite #trocar,.noite #trilho button{opacity:1;color:#eafcff!important;text-shadow:0 0 8px rgba(120,230,255,.8)}
 .noite #trilho img{filter:invert(1) drop-shadow(0 0 3px #46d9ff)}
 
 /* Capítulos depois da semana: sobem por cima do céu. */
@@ -154,6 +167,7 @@ dialog button{min-height:2.75rem;padding:0 1.25rem;border-radius:999px;backgroun
         <button id="trocar" type="button" data-tinta aria-haspopup="dialog"></button>
         <p id="velho" data-tinta hidden></p>
       </div>
+      <div id="relogio" data-tinta aria-hidden="true" hidden><i></i><span class="n12">12</span><span class="n18">18</span><span class="n0">0</span><span class="n6">6</span><b></b><small>hora local</small></div>
       <div class="dia">
         <h1 id="quando" data-tinta></h1>
         <p id="max" data-tinta></p>

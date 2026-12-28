@@ -37,13 +37,16 @@ def sete_dias(resposta, fuso_utc, hoje):
     O MET Norway responde em UTC: hora a hora no começo e depois em blocos de 6 horas.
     ponytail: o bloco de 6 horas entra inteiro no dia local do meio dele. Se a máxima dos dias
     distantes ficar estranha na Prova, repartir o bloco entre os dois dias.
+    Cada dia leva também "horas": a temperatura em cada hora que a fonte informa, como [hora local, graus].
     Rodando de madrugada, "hoje" pega o dia quase inteiro. Rodando mais tarde, hoje sai marcado
     como parcial: fica fora do placar e da medida entre as fontes.
     """
-    fuso, dias = timedelta(hours=fuso_utc), {}
+    fuso, dias, horas = timedelta(hours=fuso_utc), {}, {}
     for ponto in resposta["properties"]["timeseries"]:
         hora, dado = datetime.fromisoformat(ponto["time"].replace("Z", "+00:00")), ponto["data"]
         agora = dado["instant"]["details"].get("air_temperature")
+        if agora is not None:  # a temperatura na hora exata: de hora em hora no começo, a cada 6 horas depois
+            horas.setdefault((hora + fuso).date(), []).append([(hora + fuso).hour, round(agora, 1)])
         if "next_1_hours" in dado:
             bloco, meio, temps = dado["next_1_hours"], hora, [agora]
         elif "next_6_hours" in dado:
@@ -66,9 +69,9 @@ def sete_dias(resposta, fuso_utc, hoje):
             saida.append({"data": data.isoformat(), "max": round(max(dia["temps"]), 1), "min": round(min(dia["temps"]), 1),
                           "chuva": round(dia["chuva"], 1), "condicao": condicao(dia["grupos"], dia["chuva"]),
                           "vento": round(max(dia["ventos"]) * 3.6) if dia["ventos"] else None,  # a maior rajada média do dia, em km/h (o MET manda em m/s)
-                          "parcial": dia["desde"] > 6})  # começou depois das 6h: a mínima do dia pode ter ficado de fora
+                          "parcial": dia["desde"] > 6, "horas": horas.get(data, [])})  # começou depois das 6h: a mínima do dia pode ter ficado de fora
         else:
-            saida.append({"data": data.isoformat(), "max": None, "min": None, "chuva": None, "condicao": None, "vento": None, "parcial": False})
+            saida.append({"data": data.isoformat(), "max": None, "min": None, "chuva": None, "condicao": None, "vento": None, "parcial": False, "horas": horas.get(data, [])})
     return saida
 
 

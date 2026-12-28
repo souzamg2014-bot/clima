@@ -67,6 +67,30 @@ await p.evaluate(() => document.getElementById('duelo').scrollIntoView()); await
 assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.ficha')].map(f => f.hidden)), [false, true], 'uma capital só nas duas pontas: só a ficha quente');
 await p.close();
 
+// 3d. O relógio acompanha a rolagem, e o número grande é a temperatura daquela hora.
+p = await abrir('', true);
+const meioDia = await p.evaluate(async () => {
+  const s = document.getElementById('semana'), r = s.getBoundingClientRect(), n = document.querySelectorAll('#trilho button').length;
+  scrollTo(0, scrollY + r.top + (r.height - innerHeight) * 1.5 / n); // o meio do segundo dia: por volta do meio-dia
+  await new Promise(f => setTimeout(f, 400));
+  const dias = (await (await fetch('dados/sao-paulo.json')).json()).dias, hoje = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+  return { hora: parseInt(document.querySelector('#relogio b').textContent), titulo: document.getElementById('quando').textContent, grau: parseInt(document.getElementById('max').textContent),
+    angulo: document.getElementById('relogio').style.getPropertyValue('--a'), horas: dias.filter(d => d.data >= hoje)[1].horas };
+});
+const naHora = meioDia.horas.find(([h]) => h === meioDia.hora);
+assert.ok(meioDia.hora >= 11 && meioDia.hora <= 12 && meioDia.titulo.endsWith(`às ${meioDia.hora}h`) && Math.abs(parseFloat(meioDia.angulo)) < 15, 'no meio do segundo dia o relógio marca meio-dia: ' + JSON.stringify(meioDia));
+assert.ok(naHora && meioDia.grau === Math.round(naHora[1]), 'o número grande é a temperatura da hora escrita: ' + meioDia.grau + ' ' + naHora);
+await p.close();
+for (const [larg, alt] of [[360, 640], [1366, 650]]) { // em tela baixa o relógio não entra no título nem no número
+  p = await abrir('?hora=12', true); await p.setViewport({ width: larg, height: alt }); await new Promise(f => setTimeout(f, 500));
+  const livre = await p.evaluate(() => {
+    const r = document.getElementById('relogio').getBoundingClientRect();
+    return ['quando', 'max'].every(id => { const t = document.createRange(); t.selectNodeContents(document.getElementById(id)); const a = t.getBoundingClientRect(); return a.top >= r.bottom || a.left >= r.right || a.right <= r.left; });
+  });
+  assert.ok(livre, `o relógio não cobre o título nem o número em ${larg}x${alt}`);
+  await p.close();
+}
+
 // 4. Condição desconhecida e os efeitos nos botões: molhado com chuva, brasa acima de 30, LED de noite.
 p = await abrir('?condicao=granizo&hora=12');
 assert.ok(await p.evaluate(() => document.getElementById('frase').textContent.startsWith('Tempo sem descrição')), 'condição desconhecida não quebra');
@@ -103,5 +127,5 @@ assert.ok(await p.evaluate(() => window.quadros) - oculto0 <= 1, 'com a aba ocul
 await outra.close(); await p.close();
 
 assert.deepEqual(erros, [], 'erros no console ou pedidos para fora');
-console.log('A página passou: 3 capitais, cidade inexistente, placar, mapa do Brasil, efeitos, menos movimento e aba oculta.');
+console.log('A página passou: 3 capitais, cidade inexistente, placar, mapa do Brasil, relógio, efeitos, menos movimento e aba oculta.');
 await b.close();

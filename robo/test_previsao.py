@@ -53,6 +53,9 @@ class SeteDias(unittest.TestCase):
         self.assertEqual(len(temps), 24)  # o dia 29 inteiro está na parte de hora em hora
         dia = sete_dias(dado, -4, HOJE)[1]
         self.assertEqual((dia["max"], dia["min"]), (round(max(temps), 1), round(min(temps), 1)))
+        self.assertEqual(dia["horas"], [[h, round(t, 1)] for h, t in enumerate(temps)])  # as 24 horas locais, na ordem
+        longe = sete_dias(dado, -4, HOJE)[6]["horas"]  # no fim da semana a fonte manda de 6 em 6 horas
+        self.assertTrue(2 <= len(longe) <= 4 and all(b[0] - a[0] == 6 for a, b in zip(longe, longe[1:])), longe)
 
     def test_a_virada_do_dia_segue_o_fuso_da_cidade(self):
         # 03:00 UTC é meia-noite em São Paulo (dia 29) e 23:00 em Manaus (ainda dia 28)
@@ -63,7 +66,8 @@ class SeteDias(unittest.TestCase):
     def test_dia_sem_dado_sai_sem_numero(self):
         dias = sete_dias({"properties": {"timeseries": [hora("2026-12-28T15:00:00Z", 30.0)]}}, -3, HOJE)
         self.assertEqual(dias[0]["max"], 30.0)
-        self.assertEqual(dias[3], {"data": "2026-12-31", "max": None, "min": None, "chuva": None, "condicao": None, "vento": None, "parcial": False})
+        self.assertEqual(dias[3], {"data": "2026-12-31", "max": None, "min": None, "chuva": None, "condicao": None, "vento": None, "parcial": False, "horas": []})
+        self.assertEqual(dias[0]["horas"], [[12, 30.0]])
         self.assertTrue(dias[0]["parcial"])  # só tem dado a partir do meio-dia: fica fora do placar
 
     def test_dia_que_comeca_de_madrugada_nao_e_parcial(self):
