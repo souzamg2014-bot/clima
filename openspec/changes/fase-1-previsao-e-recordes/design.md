@@ -45,6 +45,12 @@ Restrições que moldam o desenho:
 
 **9. Ferramentas de apoio ficam em `ferramentas/`, fora do site.** O Pages publica só a pasta `site/`. Assim o robô e os geradores não vão ao ar. Por isso o que a página lê fica em `site/dados/`; a pasta `dados/` da raiz guarda só o que é do robô, como o resumo do histórico.
 
+**10. A página conta a semana na rolagem (28/12/2026).** O Marcelo pediu um site modelo, animado e com movimento na rolagem, e escolheu a direção "céu vivo" e o esboço A. A semana é uma tela presa: rolar faz o dia passar, o sol cruza o céu, anoitece e o dia seguinte começa. O céu é um conjunto de números (nuvem, chuva, raio, neblina, sol, noite) que muda aos poucos de um dia para o outro, por isso não há corte entre as cenas. Depois vêm o mapa, o ano e o Brasil. Continua valendo a decisão 7: canvas e CSS, sem biblioteca. O GSAP foi avaliado e fica de fora enquanto a rolagem couber em poucas linhas. A cor do texto é escolhida pelo céu que está atrás dele, e um teste percorre as seis condições e as 24 horas para garantir a leitura.
+
+**11. O tempo aparece nos botões (28/12/2026, pedido do Marcelo).** Os botões são de vidro: deixam o céu passar. Com chuva ou tempestade ficam molhados e pingam, e a tela ganha pingos que escorrem. Com máxima acima de 30 °C ficam em brasa. De noite acendem com luz de LED. Com "menos movimento" ligado no aparelho, tudo isso fica parado e nenhuma informação some.
+
+**12. A página tem identidade própria.** Desde 27/12/2026 o projeto não é ligado a lugar nenhum: as cores saem do céu de cada dia, e não da marca do Marcelo.
+
 ## Risks / Trade-offs
 
 - [As duas fontes discordam e um selo aparece sem motivo] → margem por cidade, medida com dados reais (decisão 3), e palavras de previsão no selo.

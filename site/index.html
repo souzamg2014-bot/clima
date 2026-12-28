@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clima das capitais do Brasil</title>
+<meta name="description" content="A previsão de sete dias das 27 capitais do Brasil, com o céu de cada dia em movimento.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f8fe6'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23fffbea'/%3E%3C/svg%3E">
+<link rel="preload" href="fontes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(fontes/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#0a1226;color:#fff;font:400 1.0625rem/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+
+/* O céu fica parado atrás de tudo. A semana é uma tela presa: quem rola atravessa os dias. */
+#ceu{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#semana{height:calc(var(--dias,7)*85vh + 100vh)}
+.palco{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto 1fr auto auto;
+  padding:max(1rem,env(safe-area-inset-top)) clamp(1.25rem,4vw,3.5rem) 1rem}
+.palco [data-tinta]{transition:color .35s}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.75rem}
+#trocar{font-size:1.125rem;font-weight:650;min-height:2.75rem;display:flex;align-items:center;gap:.45rem;position:relative;isolation:isolate;padding:0 1.1rem;margin-left:-.35rem;border-radius:999px;transition:color .35s,box-shadow .4s,background-color .4s}
+#trocar .seta{width:.5rem;height:.5rem;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#velho{font-size:.875rem;font-weight:600;text-align:right;max-width:14rem}
+.dia{align-self:end;padding-bottom:1.25rem;will-change:opacity,transform}
+#quando{font-size:clamp(1.125rem,2.2vw,1.5rem);font-weight:600}
+#max{display:block;font-size:clamp(9rem,46vw,25rem);line-height:.82;letter-spacing:-.045em;margin:.06em 0 .1em -.045em;
+  font-weight:var(--peso,600);font-variant-numeric:tabular-nums;transition:font-weight .5s,color .35s}
+#max.sem{font-size:clamp(3rem,13vw,7rem);letter-spacing:-.02em;margin-left:0}
+#frase{font-size:clamp(1.0625rem,2vw,1.375rem);font-weight:500;max-width:34ch}
+#selo{margin-top:.75rem;font-size:1rem;font-weight:700;max-width:34ch;padding-left:.75rem;border-left:4px solid currentColor}
+#dica{font-size:.9375rem;font-weight:500;padding-bottom:.6rem;transition:color .35s}
+#trilho{display:grid;grid-template-columns:repeat(var(--dias,7),1fr);max-width:44rem;position:relative;padding-top:.5rem}
+#trilho::before,#trilho::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:currentColor;opacity:.25}
+#trilho::after{opacity:1;transform-origin:0 50%;transform:scaleX(var(--p,0))}
+#trilho{gap:4px}
+#trilho button{width:100%;min-height:5rem;display:grid;justify-items:center;align-content:center;gap:.05rem;font-size:.875rem;line-height:1.2;opacity:.62;position:relative;isolation:isolate;border-radius:14px;transition:opacity .3s,color .35s,box-shadow .4s,background-color .4s}
+#trilho button[aria-current]{opacity:1;background-color:rgba(255,255,255,.14)}
+/* Vidro: os botões deixam o céu passar, com brilho na borda. */
+#trocar,#trilho button{-webkit-backdrop-filter:blur(7px) saturate(1.7) brightness(1.06);backdrop-filter:blur(7px) saturate(1.7) brightness(1.06);
+  background-image:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.16),inset 0 0 14px rgba(255,255,255,.12),0 10px 22px -14px rgba(0,0,0,.55)}
+#trilho b{font-size:1.0625rem;font-weight:700}
+#trilho img{display:block;width:2rem;height:2rem}
+#trilho.clara img{filter:invert(1)}
+
+/* O tempo nos botões: molhado com chuva, em brasa acima de 30 graus, com LED quando é noite. */
+#trocar.molhado,#trilho .molhado{opacity:.9;
+  background-image:radial-gradient(circle at 24% 28%,rgba(255,255,255,.95) 0 1px,rgba(255,255,255,.3) 1.6px 3.2px,transparent 3.8px),
+    radial-gradient(circle at 74% 56%,rgba(255,255,255,.95) 0 .8px,rgba(255,255,255,.28) 1.4px 2.6px,transparent 3.2px),
+    radial-gradient(circle at 42% 86%,rgba(255,255,255,.9) 0 .8px,rgba(255,255,255,.26) 1.4px 2.2px,transparent 2.8px),
+    linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.2),0 8px 16px -10px rgba(0,0,0,.6)}
+.molhado::after{content:"";position:absolute;left:var(--x,62%);top:100%;width:6px;height:9px;margin-top:-3px;border-radius:50%/42% 42% 58% 58%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 1px,rgba(255,255,255,.6) 2px,rgba(255,255,255,.3));animation:pingo 3.1s var(--d,0s) infinite ease-in}
+#trocar.quente,#trilho .quente{opacity:.95;color:#2b0a00!important;background-image:linear-gradient(rgba(255,220,150,.8),rgba(255,150,44,.74) 55%,rgba(234,66,14,.82));
+  box-shadow:inset 0 0 0 1px rgba(255,220,150,.8),0 0 16px 2px rgba(255,110,30,.6),0 -5px 14px rgba(255,80,10,.5);animation:brasa 1.3s var(--d,0s) infinite alternate}
+#trilho .quente img{filter:none}
+.quente::before{content:"";position:absolute;left:3%;right:3%;bottom:calc(100% - 7px);height:24px;z-index:-1;filter:blur(1.1px);transform-origin:50% 100%;
+  background:radial-gradient(58% 100% at 20% 100%,#ffb52e 0,#ff5a1f 45%,transparent 70%),radial-gradient(50% 92% at 52% 100%,#ffe07a 0,#ff7a1a 45%,transparent 70%),radial-gradient(58% 100% at 82% 100%,#ffb02e 0,#ff4a12 45%,transparent 70%);
+  animation:chama .85s var(--d,0s) infinite alternate ease-in-out}
+.noite #trocar,.noite #trilho button{opacity:1;color:#eafcff!important;background-color:rgba(8,18,40,.4);text-shadow:0 0 8px rgba(120,230,255,.85);
+  box-shadow:0 0 0 1.5px #9fefff,0 0 10px 1px #46d9ff,0 0 26px 2px rgba(70,217,255,.45),inset 0 0 12px rgba(70,217,255,.3);animation:acende .7s both}
+.noite #trocar.quente,.noite #trilho .quente{background-image:none}
+.noite .quente::before{display:none}
+.noite #trilho img,.noite #trilho .quente img{filter:invert(1) drop-shadow(0 0 4px #46d9ff)}
+@keyframes pingo{0%{transform:scaleY(.3);opacity:0}25%{transform:scaleY(.8);opacity:1}60%{transform:scaleY(1.25) translateY(2px);opacity:1}100%{transform:translateY(30px);opacity:0}}
+@keyframes brasa{from{filter:brightness(1)}to{filter:brightness(1.14) saturate(1.15)}}
+@keyframes chama{0%{transform:scaleY(.7) skewX(-5deg);opacity:.8}50%{transform:scaleY(1.2) skewX(4deg);opacity:1}100%{transform:scaleY(.85) skewX(-2deg);opacity:.9}}
+@keyframes acende{0%{opacity:.3}12%{opacity:1}20%{opacity:.4}34%{opacity:1}46%{opacity:.7}100%{opacity:1}}
+
+/* Capítulos depois da semana: sobem por cima do céu. */
+.capitulo{position:relative;padding:clamp(4rem,12vh,8rem) clamp(1.25rem,4vw,3.5rem)}
+.capitulo h2{font-size:clamp(2rem,6vw,4rem);line-height:1.02;letter-spacing:-.025em;font-weight:750;max-width:16ch}
+.nota{font-size:.9375rem;max-width:58ch;opacity:.82}
+
+#mapa{height:210vh;padding:0;background:var(--fundo,#000);color:var(--letra,#fff)}
+#mapa .presa{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto 1fr auto;gap:1rem;padding:clamp(1.5rem,5vh,3rem) clamp(1.25rem,4vw,3.5rem) 1.25rem}
+#mapa figure{min-height:0;display:grid;place-items:center}
+#mapa img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+  clip-path:inset(calc((1 - var(--p,1))*34%) calc((1 - var(--p,1))*26%) round 14px);transform:scale(calc(.84 + .16*var(--p,1)))}
+
+#ano{background:#0a1226}
+.regua{display:grid;grid-template-columns:auto 1fr;column-gap:1.25rem;margin:3rem 0 2.5rem;max-width:40rem}
+.regua .marca{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .75rem}
+.regua .marca b{font-size:clamp(2.5rem,9vw,4.5rem);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.regua .quente b{color:#ff8a4c}.regua .fria b{color:#7cc4ff}
+.coluna{position:relative;width:14px;height:min(52vh,26rem);margin:.9rem 0;border-radius:7px;background:rgba(255,255,255,.14)}
+.coluna::before{content:"";position:absolute;inset:0;border-radius:7px;background:linear-gradient(#ff5a2a,#ffc24a 45%,#57b0ff);clip-path:inset(calc((1 - var(--p,1))*100%) 0 0 0)}
+.coluna i{position:absolute;left:-7px;width:28px;border:3px solid #fff;border-radius:9px;opacity:var(--p,1)}
+.hoje{align-self:stretch;position:relative;margin:.9rem 0}
+.hoje p{position:absolute;left:0;transform:translateY(50%);font-weight:650;font-size:1.0625rem;line-height:1.25;opacity:var(--p,1)}
+.hoje p span{display:block;font-weight:400;font-size:.9375rem;opacity:.82}
+#selos p{max-width:58ch;margin-top:1.25rem;padding-left:.9rem;border-left:4px solid #ffc24a}
+#selos b{display:block}
+
+#brasil{background:#0a1226;padding-top:0}
+.duelo{display:grid;grid-template-columns:1fr 1fr;margin:2.5rem calc(-1*clamp(1.25rem,4vw,3.5rem)) 1.25rem}
+.lado{position:relative;min-height:min(70vh,34rem);display:grid;align-content:end;padding:1.25rem clamp(1rem,3vw,2.5rem);text-decoration:none;overflow:hidden;isolation:isolate}
+.lado canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lado b{font-size:clamp(4.5rem,19vw,12rem);line-height:.85;letter-spacing:-.045em;font-weight:var(--peso,700);margin:.08em 0 .12em -.04em;font-variant-numeric:tabular-nums}
+.lado .cidade{font-weight:700;font-size:1.125rem;text-decoration:underline;text-underline-offset:.2em}
+#brasil h3{font-size:1.25rem;margin:3rem 0 1rem}
+.capitais{columns:2;column-gap:2rem;max-width:44rem}
+.capitais a{display:block;padding:.55rem 0;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.16);break-inside:avoid}
+.capitais a:hover,.capitais a[aria-current]{text-decoration:underline;text-underline-offset:.2em}
+.capitais small{opacity:.7}
+
+footer{background:#070d1c;padding:2.5rem clamp(1.25rem,4vw,3.5rem) 4rem;font-size:.9375rem}
+footer p{max-width:64ch;margin-bottom:.75rem;opacity:.86}
+dialog{border:0;border-radius:18px;padding:1.5rem;width:min(92vw,34rem);max-height:86vh;background:#0f1a36;color:#fff}
+dialog::backdrop{background:rgba(3,7,18,.7)}
+dialog h2{font-size:1.375rem;margin-bottom:1rem}
+dialog form{position:sticky;bottom:-1.5rem;background:#0f1a36;padding:1rem 0;margin-bottom:-1.5rem}
+dialog button{min-height:2.75rem;padding:0 1.25rem;border-radius:999px;background:#fff;color:#0a1226;font-weight:700}
+#aviso{min-height:100vh;padding:4rem clamp(1.25rem,4vw,3.5rem);background:#0a1226}
+#aviso h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;max-width:18ch;margin-bottom:.75rem}
+#aviso p{margin-bottom:2rem;max-width:52ch}
+
+@media (min-width:60rem){
+  .capitais{columns:3}
+  #mapa .presa{grid-template-columns:minmax(0,20rem) 1fr;grid-template-rows:1fr auto;column-gap:3rem}
+  #mapa h2{align-self:end;grid-row:1}
+  #mapa figure{grid-row:1/-1;grid-column:2}
+  #mapa .nota{grid-row:2;grid-column:1}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<canvas id="ceu" aria-hidden="true"></canvas>
+
+<main id="pagina" hidden>
+  <section id="semana" aria-label="Previsão de sete dias">
+    <div class="palco">
+      <div class="topo">
+        <button id="trocar" type="button" data-tinta aria-haspopup="dialog"></button>
+        <p id="velho" data-tinta hidden></p>
+      </div>
+      <div class="dia">
+        <h1 id="quando" data-tinta></h1>
+        <p id="max" data-tinta></p>
+        <p id="frase" data-tinta></p>
+        <p id="selo" data-tinta hidden></p>
+      </div>
+      <p id="dica" data-tinta>Role para atravessar a semana.</p>
+      <ol id="trilho" data-tinta aria-label="Os sete dias"></ol>
+    </div>
+  </section>
+
+  <section id="mapa" hidden>
+    <div class="presa">
+      <h2 class="capitulo-titulo">As ruas de <span class="nome"></span></h2>
+      <figure><img id="poster" alt="" width="1200" height="1597"></figure>
+      <p class="nota">Cada linha é uma rua, uma avenida ou um rio. Mapa: © OpenStreetMap contributors.</p>
+    </div>
+  </section>
+
+  <section id="ano" class="capitulo" data-rola>
+    <h2>O ano de <span id="ano-n"></span> em <span class="nome"></span></h2>
+    <div class="regua">
+      <p class="marca quente"><b id="ano-max"></b><span id="ano-max-dia"></span></p>
+      <div class="coluna"><i id="faixa"></i></div>
+      <div class="hoje"><p id="hoje-na-regua"></p></div>
+      <p class="marca fria"><b id="ano-min"></b><span id="ano-min-dia"></span></p>
+    </div>
+    <p class="nota" id="ano-nota"></p>
+    <div id="selos"></div>
+  </section>
+
+  <section id="brasil" class="capitulo">
+    <h2>O Brasil hoje</h2>
+    <div class="duelo" id="duelo" hidden>
+      <a class="lado" id="quente"><canvas aria-hidden="true"></canvas><span>A maior máxima</span><b></b><span class="cidade"></span></a>
+      <a class="lado" id="fria"><canvas aria-hidden="true"></canvas><span>A menor mínima</span><b></b><span class="cidade"></span></a>
+    </div>
+    <p class="nota" id="duelo-nota"></p>
+    <h3>Todas as capitais</h3>
+    <ul class="capitais"></ul>
+  </section>
+</main>
+
+<section id="aviso" hidden>
+  <h1 id="aviso-titulo"></h1>
+  <p id="aviso-texto"></p>
+  <ul class="capitais"></ul>
+</section>
+
+<footer>
+  <p id="atualizado"></p>
+  <p>Previsão do MET Norway. Histórico da NASA POWER, com dados desde 1981. Mapas com dados do OpenStreetMap (© OpenStreetMap contributors). Ícones do Meteocons.</p>
+  <p>Site de demonstração. A previsão vale para a cidade inteira e pode errar: não use esta página para decidir nada em situação de risco.</p>
+</footer>
+
+<dialog id="cidades" aria-labelledby="cidades-titulo">
+  <h2 id="cidades-titulo">Escolha uma capital</h2>
+  <ul class="capitais"></ul>
+  <form method="dialog"><button>Fechar</button></form>
+</dialog>
+
+<noscript><p style="padding:2rem">Esta página precisa de JavaScript para carregar a previsão.</p></noscript>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

@@ -20,10 +20,12 @@
 
 ## 4. Página
 
-- [ ] 4.1 Página da cidade: título, sete dias, selos, hora da atualização, aviso de dado velho, créditos e aviso de uso, lendo `dados/<cidade>.json`. Verificação: abrir no navegador três capitais e um endereço inexistente; conferir em 390 px sem rolagem lateral.
-- [ ] 4.2 Troca de cidade e placar do dia na página. Verificação: clicar na capital mais quente do placar leva à página dela.
-- [ ] 4.3 Ícones Meteocons da semana, copiando só os usados, com a licença. Verificação: a pasta de ícones tem só os arquivos dos seis grupos e a página não pede ícone a outro site.
-- [ ] 4.4 Direção visual com a skill frontend-design antes de fechar o CSS, ligada à identidade do site do Marcelo. Verificação: captura de tela no computador e no celular aprovada por ele.
+- [x] 4.1 Página da cidade: título, sete dias, selos, hora da atualização, aviso de dado velho, créditos e aviso de uso, lendo `dados/<cidade>.json`. Verificação: abrir no navegador três capitais e um endereço inexistente; conferir em 390 px sem rolagem lateral.
+- [x] 4.2 Troca de cidade e placar do dia na página. Verificação: clicar na capital mais quente do placar leva à página dela.
+- [x] 4.3 Ícones Meteocons da semana, copiando só os usados, com a licença. Verificação: a pasta de ícones tem só os arquivos dos seis grupos e a página não pede ícone a outro site.
+- [ ] 4.4 Direção visual com a skill frontend-design antes de fechar o CSS, com identidade própria (direção "céu vivo" e esboço A, escolhidos pelo Marcelo em 28/12/2026). Verificação: captura de tela no computador e no celular aprovada por ele.
+
+Feito em 28/12/2026 (4.1 a 4.3): `node testes/pagina.prova.mjs` abre três capitais em três fusos, uma cidade inexistente e o placar, em 390 px, sem erro no console e sem pedido para fora do site. A 4.4 espera o Marcelo ver as capturas.
 
 ## 5. Pôsteres
 
@@ -32,8 +34,10 @@
 
 ## 6. Arte do topo
 
-- [ ] 6.1 Cenas de limpo, nublado, chuva, tempestade e neblina, de dia e de noite, em canvas e CSS. Verificação: uma página de teste mostra as dez combinações; o texto do topo passa no contraste em todas.
-- [ ] 6.2 Parar com a aba oculta e ficar estática com menos movimento. Verificação: com a preferência ligada, a cena não anima e nada some; com a aba oculta, o laço para.
+- [x] 6.1 Cenas de limpo, nublado, chuva, tempestade e neblina, de dia e de noite, em canvas e CSS. Verificação: uma página de teste mostra as dez combinações; o texto do topo passa no contraste em todas.
+- [x] 6.2 Parar com a aba oculta e ficar estática com menos movimento. Verificação: com a preferência ligada, a cena não anima e nada some; com a aba oculta, o laço para.
+
+Feito em 28/12/2026 (6.1 e 6.2): são doze cenas, seis condições de dia e de noite, abertas com `?condicao=` e `?hora=`. `node testes/ceu.test.mjs` confere a leitura do texto em todas as horas; a prova da página confere a aba oculta e o "menos movimento".
 
 ## 7. Robô noturno
 

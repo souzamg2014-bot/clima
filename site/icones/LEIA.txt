@@ -1,0 +1,3 @@
+Ícones do Meteocons 0.1.0 (pacote @meteocons/svg, estilo monochrome), de Bas Milius. Licença MIT.
+Repositório informado no pacote: https://github.com/basmilius/meteocons-poc
+A pasta "parado" tem os mesmos ícones sem a animação, para quem pede menos movimento no aparelho.
