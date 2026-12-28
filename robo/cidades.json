@@ -1,0 +1,218 @@
+[
+ {
+  "nome": "Rio Branco",
+  "endereco": "rio-branco",
+  "estado": "AC",
+  "latitude": -9.97,
+  "longitude": -67.81,
+  "fuso_utc": -5
+ },
+ {
+  "nome": "Maceió",
+  "endereco": "maceio",
+  "estado": "AL",
+  "latitude": -9.67,
+  "longitude": -35.74,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Macapá",
+  "endereco": "macapa",
+  "estado": "AP",
+  "latitude": 0.03,
+  "longitude": -51.07,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Manaus",
+  "endereco": "manaus",
+  "estado": "AM",
+  "latitude": -3.12,
+  "longitude": -60.02,
+  "fuso_utc": -4
+ },
+ {
+  "nome": "Salvador",
+  "endereco": "salvador",
+  "estado": "BA",
+  "latitude": -12.97,
+  "longitude": -38.5,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Fortaleza",
+  "endereco": "fortaleza",
+  "estado": "CE",
+  "latitude": -3.73,
+  "longitude": -38.53,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Brasília",
+  "endereco": "brasilia",
+  "estado": "DF",
+  "latitude": -15.79,
+  "longitude": -47.88,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Vitória",
+  "endereco": "vitoria",
+  "estado": "ES",
+  "latitude": -20.32,
+  "longitude": -40.34,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Goiânia",
+  "endereco": "goiania",
+  "estado": "GO",
+  "latitude": -16.69,
+  "longitude": -49.26,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "São Luís",
+  "endereco": "sao-luis",
+  "estado": "MA",
+  "latitude": -2.53,
+  "longitude": -44.3,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Cuiabá",
+  "endereco": "cuiaba",
+  "estado": "MT",
+  "latitude": -15.6,
+  "longitude": -56.1,
+  "fuso_utc": -4
+ },
+ {
+  "nome": "Campo Grande",
+  "endereco": "campo-grande",
+  "estado": "MS",
+  "latitude": -20.47,
+  "longitude": -54.62,
+  "fuso_utc": -4
+ },
+ {
+  "nome": "Belo Horizonte",
+  "endereco": "belo-horizonte",
+  "estado": "MG",
+  "latitude": -19.92,
+  "longitude": -43.94,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Belém",
+  "endereco": "belem",
+  "estado": "PA",
+  "latitude": -1.46,
+  "longitude": -48.5,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "João Pessoa",
+  "endereco": "joao-pessoa",
+  "estado": "PB",
+  "latitude": -7.12,
+  "longitude": -34.86,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Curitiba",
+  "endereco": "curitiba",
+  "estado": "PR",
+  "latitude": -25.43,
+  "longitude": -49.27,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Recife",
+  "endereco": "recife",
+  "estado": "PE",
+  "latitude": -8.05,
+  "longitude": -34.88,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Teresina",
+  "endereco": "teresina",
+  "estado": "PI",
+  "latitude": -5.09,
+  "longitude": -42.8,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Rio de Janeiro",
+  "endereco": "rio-de-janeiro",
+  "estado": "RJ",
+  "latitude": -22.91,
+  "longitude": -43.17,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Natal",
+  "endereco": "natal",
+  "estado": "RN",
+  "latitude": -5.79,
+  "longitude": -35.21,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Porto Alegre",
+  "endereco": "porto-alegre",
+  "estado": "RS",
+  "latitude": -30.03,
+  "longitude": -51.23,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Porto Velho",
+  "endereco": "porto-velho",
+  "estado": "RO",
+  "latitude": -8.76,
+  "longitude": -63.9,
+  "fuso_utc": -4
+ },
+ {
+  "nome": "Boa Vista",
+  "endereco": "boa-vista",
+  "estado": "RR",
+  "latitude": 2.82,
+  "longitude": -60.67,
+  "fuso_utc": -4
+ },
+ {
+  "nome": "Florianópolis",
+  "endereco": "florianopolis",
+  "estado": "SC",
+  "latitude": -27.6,
+  "longitude": -48.55,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "São Paulo",
+  "endereco": "sao-paulo",
+  "estado": "SP",
+  "latitude": -23.55,
+  "longitude": -46.63,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Aracaju",
+  "endereco": "aracaju",
+  "estado": "SE",
+  "latitude": -10.91,
+  "longitude": -37.07,
+  "fuso_utc": -3
+ },
+ {
+  "nome": "Palmas",
+  "endereco": "palmas",
+  "estado": "TO",
+  "latitude": -10.18,
+  "longitude": -48.33,
+  "fuso_utc": -3
+ }
+]

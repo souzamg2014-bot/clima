@@ -2,8 +2,8 @@
 
 ## 1. Base do projeto
 
-- [ ] 1.1 Criar a estrutura `site/`, `robo/`, `dados/` e o arquivo `robo/cidades.json` com as 27 capitais (nome, endereço curto, estado, latitude, longitude e fuso). Verificação: um teste confere que são 27, sem endereço repetido, com coordenadas dentro do Brasil e fuso válido.
-- [ ] 1.2 Escrever o `README.md` e o `AGENTS.md` do repositório com as regras do projeto (sem "recorde oficial", créditos, nada de chave em arquivo). Verificação: os dois arquivos existem e o `AGENTS.md` lista as cinco regras.
+- [x] 1.1 Criar a estrutura `site/`, `robo/`, `dados/` e o arquivo `robo/cidades.json` com as 27 capitais (nome, endereço curto, estado, latitude, longitude e fuso). Verificação: um teste confere que são 27, sem endereço repetido, com coordenadas dentro do Brasil e fuso válido.
+- [x] 1.2 Escrever o `README.md` e o `AGENTS.md` do repositório com as regras do projeto (sem "recorde oficial", créditos, nada de chave em arquivo). Verificação: os dois arquivos existem e o `AGENTS.md` lista as cinco regras.
 
 ## 2. Previsão (MET Norway)
 
@@ -12,8 +12,8 @@
 
 ## 3. Histórico e selos (NASA POWER)
 
-- [ ] 3.1 Script de semeadura: baixa a série diária desde 1981 de cada capital e grava o resumo por dia do calendário e os extremos do ano. Verificação: para uma capital, o resumo bate com a série bruta em três dias sorteados e no extremo do ano.
-- [ ] 3.2 Atualização noturna do resumo com os dias novos, sem baixar a série inteira. Verificação: teste que aplica dois dias novos a um resumo e confere que só os extremos certos mudam.
+- [x] 3.1 Script de semeadura: baixa a série diária desde 1981 de cada capital e grava o resumo por dia do calendário e os extremos do ano. Verificação: para uma capital, o resumo bate com a série bruta em três dias sorteados e no extremo do ano.
+- [x] 3.2 Atualização noturna do resumo com os dias novos, sem baixar a série inteira. Verificação: teste que aplica dois dias novos a um resumo e confere que só os extremos certos mudam.
 - [ ] 3.3 Cálculo dos selos com margem por cidade e textos de previsão. Verificação: testes para previsão acima da margem, dentro da margem, abaixo do extremo e dia sem dado; nenhum texto contém "recorde oficial".
 - [ ] 3.4 Guardar a previsão feita para cada dia e medir a diferença quando a NASA publica aquele dia. Verificação: teste com dados fictícios mostra a diferença média calculada por cidade.
 - [ ] 3.5 Placar do dia entre as capitais, ignorando as que estão sem dado. Verificação: teste com uma capital sem dado confere a contagem e as duas vencedoras.

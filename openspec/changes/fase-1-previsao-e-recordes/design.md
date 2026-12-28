@@ -43,7 +43,7 @@ Restrições que moldam o desenho:
 
 **8. Três variações de pôster por cidade.** O maptoposter gera cada pôster uma vez, na máquina do Marcelo, em três temas: quente (dia limpo), neutro (nublado) e frio (chuva). São 81 imagens, convertidas para WebP em tamanho de tela. Um pôster de teste de São Paulo levou 37 segundos. O original em alta resolução fica fora do repositório. Gerar a cada visita ou a cada noite não faz sentido: o mapa não muda.
 
-**9. Ferramentas de apoio ficam em `ferramentas/`, fora do site.** O Pages publica só a pasta `site/`. Assim o robô e os geradores não vão ao ar.
+**9. Ferramentas de apoio ficam em `ferramentas/`, fora do site.** O Pages publica só a pasta `site/`. Assim o robô e os geradores não vão ao ar. Por isso o que a página lê fica em `site/dados/`; a pasta `dados/` da raiz guarda só o que é do robô, como o resumo do histórico.
 
 ## Risks / Trade-offs
 
@@ -52,6 +52,7 @@ Restrições que moldam o desenho:
 - [O robô para e ninguém percebe] → a página avisa dado com mais de 36 horas; o GitHub envia e-mail quando a execução falha.
 - [O agendamento do GitHub atrasa ou pula uma noite] → o arquivo anterior continua valendo e a página mostra a hora da atualização.
 - [O ponto da grade não representa a cidade, por exemplo em capital no litoral ou em serra] → o texto diz a origem dos dados; a etapa Prova compara três capitais com a previsão de um serviço conhecido.
+- [A NASA corrige um dia depois de ele já ter virado extremo no resumo] → a atualização noturna volta 10 dias, e a semeadura completa é refeita uma vez por mês (cerca de 1 minuto).
 - [O maptoposter está sem atualização desde março de 2026] → versão copiada para o projeto, com dependências fixadas; os pôsteres são gerados uma vez.
 - [Os termos do GitHub Pages não permitem tocar negócio online] → o site é demonstração, sem venda nem cadastro.
 
