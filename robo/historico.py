@@ -57,17 +57,24 @@ def baixar(cidade, ini, fim):
     return p["T2M_MAX"], p["T2M_MIN"]
 
 
+def atualizar_cidade(cidade, hoje, do_zero=False, pasta=PASTA):
+    """Busca os dias que faltam, grava o resumo e devolve (resumo, maximas, minimas) do que buscou."""
+    arquivo = pasta / f"{cidade['endereco']}.json"
+    resumo = None if do_zero or not arquivo.exists() else json.loads(arquivo.read_text(encoding="utf-8"))
+    # a NASA corrige os últimos dias: por isso a atualização volta 10 dias
+    ini = date.fromisoformat(resumo["ate"]) - timedelta(days=10) if resumo and resumo["ate"] else INICIO
+    maximas, minimas = baixar(cidade, ini, hoje)
+    resumo = aplicar(resumo, maximas, minimas)
+    pasta.mkdir(parents=True, exist_ok=True)
+    arquivo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return resumo, maximas, minimas
+
+
 def rodar(modo, hoje=None):
     hoje, falhas = hoje or date.today(), []
-    PASTA.mkdir(parents=True, exist_ok=True)
     for cidade in json.loads((RAIZ / "robo" / "cidades.json").read_text(encoding="utf-8")):
-        arquivo = PASTA / f"{cidade['endereco']}.json"
         try:
-            resumo = json.loads(arquivo.read_text(encoding="utf-8")) if modo == "atualizar" else None
-            # a NASA corrige os últimos dias: por isso a atualização volta 10 dias
-            ini = date.fromisoformat(resumo["ate"]) - timedelta(days=10) if resumo and resumo["ate"] else INICIO
-            resumo = aplicar(resumo, *baixar(cidade, ini, hoje))
-            arquivo.write_text(json.dumps(resumo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            resumo = atualizar_cidade(cidade, hoje, do_zero=modo == "semear")[0]
             print(f"ok     {cidade['nome']}: até {resumo['ate']}")
         except Exception as erro:  # uma cidade que falha não derruba as outras
             falhas.append(cidade["nome"])

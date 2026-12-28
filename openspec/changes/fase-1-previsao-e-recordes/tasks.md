@@ -7,16 +7,16 @@
 
 ## 2. Previsão (MET Norway)
 
-- [ ] 2.1 Função que transforma uma resposta do MET Norway em sete dias (máxima, mínima, chuva e condição em seis grupos), no fuso da cidade. Verificação: teste com uma resposta gravada de Manaus e uma de São Paulo, conferindo a virada do dia nos dois fusos e um dia sem dado.
-- [ ] 2.2 Buscar a previsão das 27 capitais com identificação no pedido, pausa entre pedidos e falha isolada por cidade. Verificação: execução local grava 27 arquivos; com uma cidade forçada a falhar, as outras 26 são gravadas e a saída nomeia a que falhou.
+- [x] 2.1 Função que transforma uma resposta do MET Norway em sete dias (máxima, mínima, chuva e condição em seis grupos), no fuso da cidade. Verificação: teste com uma resposta gravada de Manaus e uma de São Paulo, conferindo a virada do dia nos dois fusos e um dia sem dado.
+- [x] 2.2 Buscar a previsão das 27 capitais com identificação no pedido, pausa entre pedidos e falha isolada por cidade. Verificação: execução local grava 27 arquivos; com uma cidade forçada a falhar, as outras 26 são gravadas e a saída nomeia a que falhou.
 
 ## 3. Histórico e selos (NASA POWER)
 
 - [x] 3.1 Script de semeadura: baixa a série diária desde 1981 de cada capital e grava o resumo por dia do calendário e os extremos do ano. Verificação: para uma capital, o resumo bate com a série bruta em três dias sorteados e no extremo do ano.
 - [x] 3.2 Atualização noturna do resumo com os dias novos, sem baixar a série inteira. Verificação: teste que aplica dois dias novos a um resumo e confere que só os extremos certos mudam.
-- [ ] 3.3 Cálculo dos selos com margem por cidade e textos de previsão. Verificação: testes para previsão acima da margem, dentro da margem, abaixo do extremo e dia sem dado; nenhum texto contém "recorde oficial".
-- [ ] 3.4 Guardar a previsão feita para cada dia e medir a diferença quando a NASA publica aquele dia. Verificação: teste com dados fictícios mostra a diferença média calculada por cidade.
-- [ ] 3.5 Placar do dia entre as capitais, ignorando as que estão sem dado. Verificação: teste com uma capital sem dado confere a contagem e as duas vencedoras.
+- [x] 3.3 Cálculo dos selos com margem por cidade e textos de previsão. Verificação: testes para previsão acima da margem, dentro da margem, abaixo do extremo e dia sem dado; nenhum texto contém "recorde oficial".
+- [x] 3.4 Guardar a previsão feita para cada dia e medir a diferença quando a NASA publica aquele dia. Verificação: teste com dados fictícios mostra a diferença média calculada por cidade.
+- [x] 3.5 Placar do dia entre as capitais, ignorando as que estão sem dado. Verificação: teste com uma capital sem dado confere a contagem e as duas vencedoras.
 
 ## 4. Página
 

@@ -37,7 +37,7 @@ Restrições que moldam o desenho:
 
 **5. Dia no fuso da cidade.** O MET Norway responde em UTC, hora a hora. O robô agrupa as horas pelo fuso de cada capital (o Brasil tem quatro) antes de tirar máxima, mínima e chuva do dia.
 
-**6. Condição do tempo em seis grupos.** O MET Norway tem dezenas de códigos de símbolo. O robô reduz a: limpo, nublado, chuva, tempestade, neblina e, para cada um, dia ou noite. A cena do topo e a cor do pôster usam esse grupo. Os ícones da semana usam o Meteocons, copiando para o site só os arquivos usados.
+**6. Condição do tempo em seis grupos.** O MET Norway tem dezenas de códigos de símbolo. O robô reduz a seis: limpo, parcial (sol entre nuvens), nublado, neblina, chuva e tempestade. Dia ou noite é decidido na página, pela hora local. A cena do topo e a cor do pôster usam esse grupo. Os ícones da semana usam o Meteocons, copiando para o site só os arquivos usados.
 
 **7. Cenas em canvas e CSS, sem biblioteca.** Uma função por condição, desenhando partículas simples. Para com a aba oculta e fica estática com "menos movimento". A alternativa era tsParticles (42 KB): desnecessária para seis cenas.
 

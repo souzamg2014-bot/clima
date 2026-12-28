@@ -3,3 +3,4 @@ ferramentas/maptoposter/.venv/
 ferramentas/maptoposter/cache/
 ferramentas/maptoposter/posters/
 __pycache__/
+robo/contato.txt
