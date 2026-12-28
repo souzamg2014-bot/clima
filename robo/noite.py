@@ -62,7 +62,8 @@ def rodar(cidades, quem, agora, raiz=RAIZ, pausa=1):
         dado = ler(raiz / "site" / "dados" / f"{cidade['endereco']}.json")
         em_dia = dado and dado["dias"][0]["data"] == hoje_local(cidade, agora).isoformat()
         capitais.append((cidade, dado["dias"][0] if em_dia and not dado["dias"][0].get("parcial") else None))
-    gravar(raiz / "site" / "dados" / "placar.json", {"atualizado": agora.isoformat(timespec="seconds"), **selos.placar(capitais)})
+    onde = raiz / "site" / "dados" / "placar.json"
+    gravar(onde, selos.placar_que_vale(ler(onde), {"atualizado": agora.isoformat(timespec="seconds"), **selos.placar(capitais)}))
     return falhas
 
 

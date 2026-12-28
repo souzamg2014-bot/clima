@@ -1,5 +1,5 @@
 """Selos de dia fora do comum, margem entre as duas fontes e placar do dia."""
-from datetime import date
+from datetime import date, datetime, timedelta
 from statistics import mean, pstdev
 
 SEMANA = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
@@ -76,3 +76,15 @@ def placar(capitais):
     quente, fria = max(com_dado, key=lambda par: par[1]["max"]), min(com_dado, key=lambda par: par[1]["min"])
     return {"capitais": len(com_dado), "quente": ficha(*quente, "max"), "fria": ficha(*fria, "min"),
             "todas": [{"endereco": c["endereco"], "max": d["max"], "min": d["min"]} for c, d in com_dado]}
+
+
+def placar_que_vale(velho, novo):
+    """Rodada atrasada (depois das 6h) deixa hoje parcial em todo lugar e o placar sai vazio.
+
+    Aí o placar anterior continua valendo: a página mostra a data dele no título.
+    No mesmo dia, vale o que contou mais capitais.
+    """
+    if not velho or not velho.get("capitais"):
+        return novo
+    dia = lambda p: (datetime.fromisoformat(p["atualizado"]) - timedelta(hours=3)).date()  # o dia em Brasília
+    return velho if novo["capitais"] == 0 or (dia(velho) == dia(novo) and novo["capitais"] < velho["capitais"]) else novo

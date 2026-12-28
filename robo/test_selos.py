@@ -1,6 +1,6 @@
 import unittest
 
-from selos import MARGEM_PADRAO, margem, medir, placar, selos
+from selos import MARGEM_PADRAO, margem, medir, placar, placar_que_vale, selos
 
 RESUMO = {"desde": 1981, "ate": "2026-12-24", "ano": {"ano": 2026, "max": 35.0, "max_dia": "2026-01-12", "min": 8.0, "min_dia": "2026-07-16"},
           "dias": {"12-28": {"max": 34.0, "max_ano": 2014, "min": 14.0, "min_ano": 1990}}}
@@ -65,6 +65,17 @@ class MargemEPlacar(unittest.TestCase):
         self.assertEqual((p["capitais"], p["quente"]["nome"], p["quente"]["valor"], p["fria"]["nome"], p["fria"]["valor"]), (2, "Cuiaba", 38.0, "Curitiba", 12.0))
         self.assertEqual((p["fria"]["condicao"], p["fria"]["vento"], [t["endereco"] for t in p["todas"]]), ("chuva", 31, ["cuiaba", "curitiba"]))
         self.assertEqual(placar([(c("Manaus"), None)]), {"capitais": 0, "quente": None, "fria": None})
+
+    def test_rodada_atrasada_nao_apaga_o_placar(self):
+        p = lambda quando, n: {"atualizado": quando, "capitais": n}
+        madrugada, tarde, vazio = p("2026-12-28T06:30:00+00:00", 27), p("2026-12-28T17:09:00+00:00", 20), p("2026-12-28T17:09:00+00:00", 0)
+        self.assertIs(placar_que_vale(madrugada, vazio), madrugada)  # foi o que o GitHub fez em 28/12/2026: rodou às 14h
+        self.assertIs(placar_que_vale(madrugada, tarde), madrugada)  # mesmo dia, menos capitais
+        ontem = p("2026-12-27T06:30:00+00:00", 27)
+        self.assertIs(placar_que_vale(ontem, vazio), ontem)  # vazio nunca apaga
+        self.assertIs(placar_que_vale(ontem, tarde), tarde)  # dia novo com capitais: vale o novo
+        self.assertIs(placar_que_vale(None, vazio), vazio)
+        self.assertIs(placar_que_vale(vazio, tarde), tarde)
 
 
 if __name__ == "__main__":
