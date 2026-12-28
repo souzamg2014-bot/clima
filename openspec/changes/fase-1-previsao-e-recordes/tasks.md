@@ -29,8 +29,8 @@ Feito em 28/12/2026 (4.1 a 4.3): `node testes/pagina.prova.mjs` abre três capit
 
 ## 5. Pôsteres
 
-- [ ] 5.1 Escolher os três temas e gerar o pôster das 27 capitais em cada um, com o maptoposter. Verificação: 81 imagens geradas, todas com o crédito do OpenStreetMap visível.
-- [ ] 5.2 Converter para WebP em tamanho de tela e ligar a variação à condição do dia. Verificação: a página de uma capital troca de pôster quando a condição do arquivo muda de limpo para chuva; o crédito continua inteiro no celular.
+- [x] 5.1 Gerar o pôster das 27 capitais com o maptoposter. Mudou em 28/12/2026, a pedido do Marcelo: em vez de três temas, um pôster único por capital, com as cores da bandeira do estado nas vias principais e num ponto de referência. Verificação feita: 27 imagens geradas, todas com o crédito do OpenStreetMap visível.
+- [x] 5.2 Converter para WebP em tamanho de tela e deixar o arquivo para baixar. Mudou em 28/12/2026: com um pôster só por capital, a troca conforme a condição do dia saiu. Verificação feita: nas 27 capitais a seção mostra o pôster, a legenda das vias e o botão de baixar; o crédito continua inteiro no celular.
 
 ## 6. Arte do topo
 
