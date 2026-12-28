@@ -252,6 +252,9 @@ def create_gradient_fade(ax, color, location="bottom", zorder=10):
     )
 
 
+DESTAQUE = ("motorway", "trunk")  # clima: os acessos (_link) ficam de fora, para o destaque sair limpo
+
+
 def get_edge_colors_by_type(g):
     """
     Assigns colors to edges based on road type hierarchy.
@@ -268,7 +271,10 @@ def get_edge_colors_by_type(g):
             highway = highway[0] if highway else 'unclassified'
 
         # Assign color based on road type
-        if highway in ["motorway", "motorway_link"]:
+        # clima: tema com "road_destaque" pinta as vias expressas e as rodovias (motorway e trunk) de outra cor, para a pessoa se localizar
+        if highway in DESTAQUE and "road_destaque" in THEME:
+            color = THEME["road_destaque"]
+        elif highway in ["motorway", "motorway_link"]:
             color = THEME["road_motorway"]
         elif highway in ["trunk", "trunk_link", "primary", "primary_link"]:
             color = THEME["road_primary"]
@@ -300,7 +306,9 @@ def get_edge_widths_by_type(g):
             highway = highway[0] if highway else 'unclassified'
 
         # Assign width based on road importance
-        if highway in ["motorway", "motorway_link"]:
+        if highway in DESTAQUE and "road_destaque" in THEME:
+            width = 1.8
+        elif highway in ["motorway", "motorway_link"]:
             width = 1.2
         elif highway in ["trunk", "trunk_link", "primary", "primary_link"]:
             width = 1.0
