@@ -1,0 +1,327 @@
+{
+ "rio-branco": {
+  "cores": [
+   "#fdea02",
+   "#008f4c"
+  ],
+  "marco": [
+   -9.97507,
+   -67.80954,
+   "Palácio Rio Branco"
+  ]
+ },
+ "maceio": {
+  "cores": [
+   "#da251d",
+   "#0067ab"
+  ],
+  "marco": [
+   -9.66482,
+   -35.74179,
+   "Teatro Deodoro"
+  ]
+ },
+ "macapa": {
+  "cores": [
+   "#f3e718",
+   "#00994c"
+  ],
+  "marco": [
+   0.03105,
+   -51.04876,
+   "Fortaleza de São José de Macapá"
+  ],
+  "centro": [
+   0.0345,
+   -51.06
+  ]
+ },
+ "manaus": {
+  "cores": [
+   "#d20000",
+   "#ffffff"
+  ],
+  "marco": [
+   -3.13028,
+   -60.02341,
+   "Teatro Amazonas"
+  ]
+ },
+ "salvador": {
+  "cores": [
+   "#d31920",
+   "#ffffff"
+  ],
+  "marco": [
+   -12.97409,
+   -38.51336,
+   "Elevador Lacerda"
+  ]
+ },
+ "fortaleza": {
+  "cores": [
+   "#258f44",
+   "#fbc707"
+  ],
+  "marco": [
+   -3.72167,
+   -38.52017,
+   "Centro Dragão do Mar de Arte e Cultura"
+  ]
+ },
+ "brasilia": {
+  "cores": [
+   "#00923f",
+   "#feb81c"
+  ],
+  "marco": [
+   -15.79834,
+   -47.87555,
+   "Catedral Metropolitana de Brasília"
+  ]
+ },
+ "vitoria": {
+  "cores": [
+   "#f09bbe",
+   "#0096e1"
+  ],
+  "marco": [
+   -20.32128,
+   -40.3398,
+   "Palácio Anchieta"
+  ]
+ },
+ "goiania": {
+  "cores": [
+   "#1fa22e",
+   "#ffdd00"
+  ],
+  "marco": [
+   -16.68094,
+   -49.25634,
+   "Praça Cívica"
+  ]
+ },
+ "sao-luis": {
+  "cores": [
+   "#c53425",
+   "#ffffff"
+  ],
+  "marco": [
+   -2.52697,
+   -44.30651,
+   "Palácio dos Leões"
+  ]
+ },
+ "cuiaba": {
+  "cores": [
+   "#00923f",
+   "#f8c300"
+  ],
+  "marco": [
+   -15.59766,
+   -56.09605,
+   "Catedral Basílica do Senhor Bom Jesus"
+  ]
+ },
+ "campo-grande": {
+  "cores": [
+   "#009ddc",
+   "#ffe900"
+  ],
+  "marco": [
+   -20.46266,
+   -54.60858,
+   "Obelisco"
+  ]
+ },
+ "belo-horizonte": {
+  "cores": [
+   "#ed1c24",
+   "#ffffff"
+  ],
+  "marco": [
+   -19.93187,
+   -43.93804,
+   "Praça da Liberdade"
+  ]
+ },
+ "belem": {
+  "cores": [
+   "#eb2939",
+   "#0071ce"
+  ],
+  "marco": [
+   -1.45136,
+   -48.50281,
+   "Mercado Ver-o-Peso"
+  ],
+  "centro": [
+   -1.45,
+   -48.483
+  ]
+ },
+ "joao-pessoa": {
+  "cores": [
+   "#f00000",
+   "#ffffff"
+  ],
+  "marco": [
+   -7.12023,
+   -34.87984,
+   "Parque Solon de Lucena"
+  ],
+  "centro": [
+   -7.12,
+   -34.872
+  ]
+ },
+ "curitiba": {
+  "cores": [
+   "#008b42",
+   "#ffffff"
+  ],
+  "marco": [
+   -25.40997,
+   -49.26728,
+   "Museu Oscar Niemeyer"
+  ]
+ },
+ "recife": {
+  "cores": [
+   "#3155a4",
+   "#ffb511"
+  ],
+  "marco": [
+   -8.06337,
+   -34.87097,
+   "Marco Zero"
+  ],
+  "centro": [
+   -8.0584933,
+   -34.8848193
+  ]
+ },
+ "teresina": {
+  "cores": [
+   "#56a134",
+   "#ffd500"
+  ],
+  "marco": [
+   -5.06987,
+   -42.8024,
+   "Ponte Estaiada Mestre Isidoro França"
+  ]
+ },
+ "rio-de-janeiro": {
+  "cores": [
+   "#00afef",
+   "#ffffff"
+  ],
+  "marco": [
+   -22.91303,
+   -43.17996,
+   "Arcos da Lapa"
+  ],
+  "centro": [
+   -22.918,
+   -43.195
+  ]
+ },
+ "natal": {
+  "cores": [
+   "#00a650",
+   "#fff200"
+  ],
+  "marco": [
+   -5.77957,
+   -35.20444,
+   "Teatro Alberto Maranhão"
+  ]
+ },
+ "porto-alegre": {
+  "cores": [
+   "#da251d",
+   "#fcdb00"
+  ],
+  "marco": [
+   -30.03408,
+   -51.24109,
+   "Usina do Gasômetro"
+  ]
+ },
+ "porto-velho": {
+  "cores": [
+   "#f3e718",
+   "#00994c"
+  ],
+  "marco": [
+   -8.76421,
+   -63.90578,
+   "Mercado Cultural"
+  ]
+ },
+ "boa-vista": {
+  "cores": [
+   "#00a5ff",
+   "#f8c300"
+  ],
+  "marco": [
+   2.81886,
+   -60.6718,
+   "Praça do Centro Cívico"
+  ]
+ },
+ "florianopolis": {
+  "cores": [
+   "#ed1c24",
+   "#ffffff"
+  ],
+  "marco": [
+   -27.59382,
+   -48.56544,
+   "Ponte Hercílio Luz"
+  ]
+ },
+ "sao-paulo": {
+  "cores": [
+   "#c40008",
+   "#ffec00"
+  ],
+  "marco": [
+   -23.55127,
+   -46.63437,
+   "Catedral da Sé"
+  ],
+  "centro": [
+   -23.5506507,
+   -46.6333824
+  ]
+ },
+ "aracaju": {
+  "cores": [
+   "#00923f",
+   "#f8c300"
+  ],
+  "marco": [
+   -10.91327,
+   -37.04749,
+   "Ponte do Imperador"
+  ],
+  "centro": [
+   -10.913,
+   -37.058
+  ]
+ },
+ "palmas": {
+  "cores": [
+   "#ffd700",
+   "#ffffff"
+  ],
+  "marco": [
+   -10.18456,
+   -48.33366,
+   "Praça dos Girassóis"
+  ]
+ }
+}

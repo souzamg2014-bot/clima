@@ -1,0 +1,326 @@
+{
+ "rio-branco": {
+  "vias": [
+   "Avenida Ceará",
+   "Avenida Amadeo Barbosa",
+   "Avenida Presidente Medici"
+  ],
+  "cores": [
+   "#fdea02",
+   "#008f4c"
+  ],
+  "marco": "Palácio Rio Branco"
+ },
+ "maceio": {
+  "vias": [
+   "Avenida Governador Afrânio Lages",
+   "Avenida Senador Rui Palmeira",
+   "Avenida Assis Chateaubriand"
+  ],
+  "cores": [
+   "#da251d",
+   "#0067ab"
+  ],
+  "marco": "Teatro Deodoro"
+ },
+ "macapa": {
+  "vias": [
+   "Rua Leopoldo Machado",
+   "Rua Jovino Dinoá",
+   "Rodovia Josmar Chaves Pinto"
+  ],
+  "cores": [
+   "#f3e718",
+   "#00994c"
+  ],
+  "marco": "Fortaleza de São José de Macapá"
+ },
+ "manaus": {
+  "vias": [
+   "Avenida Constantino Nery",
+   "Avenida Álvaro Maia",
+   "Avenida São Jorge"
+  ],
+  "cores": [
+   "#d20000",
+   "#ffffff"
+  ],
+  "marco": "Teatro Amazonas"
+ },
+ "salvador": {
+  "vias": [
+   "Via Expressa Baía de Todos os Santos",
+   "Avenida Mário Leal Ferreira",
+   "Rodovia Engenheiro Vasco Filho"
+  ],
+  "cores": [
+   "#d31920",
+   "#ffffff"
+  ],
+  "marco": "Elevador Lacerda"
+ },
+ "fortaleza": {
+  "vias": [
+   "Avenida Presidente Castelo Branco",
+   "Avenida 13 de Maio",
+   "Avenida José Jatahy"
+  ],
+  "cores": [
+   "#258f44",
+   "#fbc707"
+  ],
+  "marco": "Centro Dragão do Mar de Arte e Cultura"
+ },
+ "brasilia": {
+  "vias": [
+   "Estrada Parque das Nações",
+   "Eixo Rodoviário Norte",
+   "Eixo Rodoviário Sul"
+  ],
+  "cores": [
+   "#00923f",
+   "#feb81c"
+  ],
+  "marco": "Catedral Metropolitana de Brasília"
+ },
+ "vitoria": {
+  "vias": [
+   "Avenida Carlos Lindenberg",
+   "Avenida Vitória",
+   "Ponte Governador Gerson Camata"
+  ],
+  "cores": [
+   "#f09bbe",
+   "#0096e1"
+  ],
+  "marco": "Palácio Anchieta"
+ },
+ "goiania": {
+  "vias": [
+   "Avenida Marginal Botafogo",
+   "Avenida Independência",
+   "Avenida Anhanguera"
+  ],
+  "cores": [
+   "#1fa22e",
+   "#ffdd00"
+  ],
+  "marco": "Praça Cívica"
+ },
+ "sao-luis": {
+  "vias": [
+   "Avenida Senador Vitorino Freire",
+   "Avenida dos Portugueses",
+   "Avenida Quarto Centenário"
+  ],
+  "cores": [
+   "#c53425",
+   "#ffffff"
+  ],
+  "marco": "Palácio dos Leões"
+ },
+ "cuiaba": {
+  "vias": [
+   "Avenida Miguel Sutil",
+   "Trincheira Professor Lenine de Campos Póvoas",
+   "Avenida Fernando Corrêa da Costa"
+  ],
+  "cores": [
+   "#00923f",
+   "#f8c300"
+  ],
+  "marco": "Catedral Basílica do Senhor Bom Jesus"
+ },
+ "campo-grande": {
+  "vias": [
+   "Avenida Presidente Ernesto Geisel",
+   "Avenida Afonso Pena",
+   "Avenida Fábio Zahran"
+  ],
+  "cores": [
+   "#009ddc",
+   "#ffe900"
+  ],
+  "marco": "Obelisco"
+ },
+ "belo-horizonte": {
+  "vias": [
+   "Avenida do Contorno",
+   "Avenida Presidente Antônio Carlos",
+   "Avenida Cristiano Machado"
+  ],
+  "cores": [
+   "#ed1c24",
+   "#ffffff"
+  ],
+  "marco": "Praça da Liberdade"
+ },
+ "belem": {
+  "vias": [
+   "Avenida Pedro Álvares Cabral",
+   "Avenida Governador José Malcher",
+   "Avenida Almirante Barroso"
+  ],
+  "cores": [
+   "#eb2939",
+   "#0071ce"
+  ],
+  "marco": "Mercado Ver-o-Peso"
+ },
+ "joao-pessoa": {
+  "vias": [
+   "Rodovia Governador Antônio Mariz",
+   "Avenida Ministro José Américo de Almeida",
+   "Avenida Cruz das Armas"
+  ],
+  "cores": [
+   "#f00000",
+   "#ffffff"
+  ],
+  "marco": "Parque Solon de Lucena"
+ },
+ "curitiba": {
+  "vias": [
+   "Avenida Visconde de Guarapuava",
+   "Avenida Silva Jardim",
+   "Rua Brigadeiro Franco"
+  ],
+  "cores": [
+   "#008b42",
+   "#ffffff"
+  ],
+  "marco": "Museu Oscar Niemeyer"
+ },
+ "recife": {
+  "vias": [
+   "Avenida Governador Agamenon Magalhães",
+   "Avenida Sul",
+   "Viaduto Papa João Paulo II"
+  ],
+  "cores": [
+   "#3155a4",
+   "#ffb511"
+  ],
+  "marco": "Marco Zero"
+ },
+ "teresina": {
+  "vias": [
+   "Avenida Miguel Rosa",
+   "Avenida Marechal Castelo Branco",
+   "Avenida Raul Lopes"
+  ],
+  "cores": [
+   "#56a134",
+   "#ffd500"
+  ],
+  "marco": "Ponte Estaiada Mestre Isidoro França"
+ },
+ "rio-de-janeiro": {
+  "vias": [
+   "Avenida Infante Dom Henrique",
+   "Avenida Vital Brasil",
+   "Avenida General Justo"
+  ],
+  "cores": [
+   "#00afef",
+   "#ffffff"
+  ],
+  "marco": "Arcos da Lapa"
+ },
+ "natal": {
+  "vias": [
+   "Avenida Prudente de Morais",
+   "Avenida Nevaldo Rocha",
+   "Avenida Hermes da Fonseca"
+  ],
+  "cores": [
+   "#00a650",
+   "#fff200"
+  ],
+  "marco": "Teatro Alberto Maranhão"
+ },
+ "porto-alegre": {
+  "vias": [
+   "Avenida Presidente Castello Branco",
+   "Avenida João Pessoa",
+   "Avenida Osvaldo Aranha"
+  ],
+  "cores": [
+   "#da251d",
+   "#fcdb00"
+  ],
+  "marco": "Usina do Gasômetro"
+ },
+ "porto-velho": {
+  "vias": [
+   "Avenida Jorge Teixeira",
+   "Avenida dos Imigrantes",
+   "BR-364"
+  ],
+  "cores": [
+   "#f3e718",
+   "#00994c"
+  ],
+  "marco": "Mercado Cultural"
+ },
+ "boa-vista": {
+  "vias": [
+   "Avenida Ville Roy",
+   "Avenida Brigadeiro Eduardo Gomes",
+   "Avenida das Guianas"
+  ],
+  "cores": [
+   "#00a5ff",
+   "#f8c300"
+  ],
+  "marco": "Praça do Centro Cívico"
+ },
+ "florianopolis": {
+  "vias": [
+   "Rodovia Gustavo Richard",
+   "Avenida Governador Irineu Bornhausen",
+   "Rodovia Governador Aderbal Ramos da Silva"
+  ],
+  "cores": [
+   "#ed1c24",
+   "#ffffff"
+  ],
+  "marco": "Ponte Hercílio Luz"
+ },
+ "sao-paulo": {
+  "vias": [
+   "Avenida do Estado",
+   "Avenida Vinte e Três de Maio",
+   "Elevado Presidente João Goulart"
+  ],
+  "cores": [
+   "#c40008",
+   "#ffec00"
+  ],
+  "marco": "Catedral da Sé"
+ },
+ "aracaju": {
+  "vias": [
+   "Avenida Paulo Barreto de Menezes",
+   "Rodovia Desembargador Antônio Xavier de Assis Júnior",
+   "Avenida Ivo do Prado"
+  ],
+  "cores": [
+   "#00923f",
+   "#f8c300"
+  ],
+  "marco": "Ponte do Imperador"
+ },
+ "palmas": {
+  "vias": [
+   "Avenida Juscelino Kubitschek",
+   "Avenida Teotônio Segurado",
+   "Avenida NS-01"
+  ],
+  "cores": [
+   "#ffd700",
+   "#ffffff"
+  ],
+  "marco": "Praça dos Girassóis"
+ }
+}

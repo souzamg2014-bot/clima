@@ -91,7 +91,14 @@ for (const [larg, alt] of [[360, 640], [1366, 650]]) { // em tela baixa o relóg
   await p.close();
 }
 
-// 4. Condição desconhecida e os efeitos nos botões: molhado com chuva, brasa acima de 30, LED de noite.
+// 3e. A seção das ruas mostra o pôster da capital, a legenda das duas cores e o arquivo para baixar.
+p = await abrir('?cidade=teresina', true); await new Promise(f => setTimeout(f, 400));
+assert.deepEqual(await p.evaluate(async () => { const a = document.getElementById('baixar'), img = document.getElementById('poster');
+  return { visivel: !document.getElementById('mapa').hidden, poster: img.naturalWidth > 0, linhas: document.querySelectorAll('#legenda span').length, nome: a.download, existe: (await fetch(a.href, { method: 'HEAD' })).ok }; }),
+  { visivel: true, poster: true, linhas: 2, nome: 'mapa-teresina.jpg', existe: true }, 'a seção das ruas de Teresina');
+await p.close();
+
+// 4. Condição desconhecida e os efeitos nos botões: molhado com chuva, foguinho a partir de 28, LED de noite.
 p = await abrir('?condicao=granizo&hora=12');
 assert.ok(await p.evaluate(() => document.getElementById('frase').textContent.startsWith('Tempo sem descrição')), 'condição desconhecida não quebra');
 await p.close();
@@ -99,7 +106,7 @@ p = await abrir('?condicao=chuva&hora=12');
 assert.ok(await p.evaluate(() => [...document.querySelectorAll('#trilho button')].every(x => +x.dataset.agua > 0 && +x.dataset.calor === 0)), 'com chuva os botões ficam molhados e não pegam fogo');
 await p.close();
 p = await abrir('?condicao=limpo&hora=12');
-assert.ok(await p.evaluate(() => [...document.querySelectorAll('#trilho button')].every(x => (+x.dataset.calor > 0) === (parseInt(x.querySelector('b').textContent) > 30) && +x.dataset.agua === 0)), 'fogo só acima de 30 graus');
+assert.ok(await p.evaluate(() => [...document.querySelectorAll('#trilho button')].every(x => (+x.dataset.calor > 0) === (parseInt(x.querySelector('b').textContent) >= 28) && +x.dataset.agua === 0)), 'fogo só acima de 30 graus');
 assert.equal(await p.evaluate(() => document.querySelector('.palco').classList.contains('noite')), false, 'meio-dia não acende o LED');
 await p.close();
 p = await abrir('?condicao=limpo&hora=22');
@@ -127,5 +134,5 @@ assert.ok(await p.evaluate(() => window.quadros) - oculto0 <= 1, 'com a aba ocul
 await outra.close(); await p.close();
 
 assert.deepEqual(erros, [], 'erros no console ou pedidos para fora');
-console.log('A página passou: 3 capitais, cidade inexistente, placar, mapa do Brasil, relógio, efeitos, menos movimento e aba oculta.');
+console.log('A página passou: 3 capitais, cidade inexistente, placar, mapa do Brasil, relógio, pôster, efeitos, menos movimento e aba oculta.');
 await b.close();

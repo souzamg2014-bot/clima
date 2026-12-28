@@ -5,8 +5,6 @@ import { criarBotoes } from './botoes.js';
 import { criarBrasil, VENTO_FORTE } from './brasil.js';
 
 const CIDADES = [["aracaju","Aracaju","SE"],["belem","Belém","PA"],["belo-horizonte","Belo Horizonte","MG"],["boa-vista","Boa Vista","RR"],["brasilia","Brasília","DF"],["campo-grande","Campo Grande","MS"],["cuiaba","Cuiabá","MT"],["curitiba","Curitiba","PR"],["florianopolis","Florianópolis","SC"],["fortaleza","Fortaleza","CE"],["goiania","Goiânia","GO"],["joao-pessoa","João Pessoa","PB"],["macapa","Macapá","AP"],["maceio","Maceió","AL"],["manaus","Manaus","AM"],["natal","Natal","RN"],["palmas","Palmas","TO"],["porto-alegre","Porto Alegre","RS"],["porto-velho","Porto Velho","RO"],["recife","Recife","PE"],["rio-branco","Rio Branco","AC"],["rio-de-janeiro","Rio de Janeiro","RJ"],["salvador","Salvador","BA"],["sao-luis","São Luís","MA"],["sao-paulo","São Paulo","SP"],["teresina","Teresina","PI"],["vitoria","Vitória","ES"]];
-// Capitais que já têm mapa em mapas/, com a cor de fundo do pôster e a cor da letra.
-const MAPAS = { 'sao-paulo': ['#000000', '#fff'], 'rio-de-janeiro': ['#091527', '#fff'], recife: ['#f5ede4', '#1c1410'] };
 const ICONE = { limpo: 'clear-day', parcial: 'partly-cloudy-day', nublado: 'overcast', neblina: 'fog', chuva: 'rain', tempestade: 'thunderstorms-rain' };
 const FRASE = { limpo: 'Céu limpo', parcial: 'Sol entre nuvens', nublado: 'Céu nublado', neblina: 'Neblina', chuva: 'Dia de chuva', tempestade: 'Dia de tempestade' };
 const SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -68,10 +66,10 @@ function montar(dado) {
   };
   const icone = d => { const n = ICONE[d.condicao] || 'not-available';
     return `<picture><source media="(prefers-reduced-motion: reduce)" srcset="icones/parado/${n}.svg"><img src="icones/${n}.svg" alt="" width="32" height="32"></picture>`; };
-  // A escala dos efeitos. Água: de garoa (poucos pingos) a 20 mm ou mais (botão coberto). Calor: 31 graus acende a brasa, 40 ou mais é fogo alto.
+  // A escala dos efeitos. Água: de garoa (poucos pingos) a 20 mm ou mais (botão coberto). Calor: 28 graus acende um foguinho, que cresce grau a grau até 40 ou mais, o fogo alto.
   const efeito = d => {
     const agua = d.max != null && (d.condicao === 'chuva' || d.condicao === 'tempestade') ? Math.max(.12, lim((d.chuva || 0) / 20) ** .6) : 0;
-    return { agua, calor: agua || d.max == null ? 0 : lim((Math.round(d.max) - 30) / 10) }; // botão molhado não pega fogo
+    return { agua, calor: agua || d.max == null ? 0 : lim((Math.round(d.max) - 27) / 13) }; // botão molhado não pega fogo
   };
   const secao = $('semana'), palco = secao.querySelector('.palco'), bloco = palco.querySelector('.dia'), trilho = $('trilho');
   secao.style.setProperty('--dias', dias.length);
@@ -120,11 +118,17 @@ function montar(dado) {
   }
 
   // ---- O mapa ----
-  if (MAPAS[slug]) {
-    const m = $('mapa'); m.hidden = false;
-    m.style.setProperty('--fundo', MAPAS[slug][0]); m.style.setProperty('--letra', MAPAS[slug][1]);
-    $('poster').src = `mapas/${slug}.webp`; $('poster').alt = `Mapa das ruas de ${nome}`;
-  }
+  $('mapa').hidden = false;
+  $('poster').onerror = () => $('mapa').hidden = true; // sem pôster, a seção não aparece
+  $('poster').src = `mapas/${slug}.webp`; $('poster').alt = `Mapa das ruas de ${nome}`;
+  Object.assign($('baixar'), { href: `mapas/baixar/${slug}.jpg`, download: `mapa-${slug}.jpg`, textContent: `Baixar o pôster de ${nome}` });
+  ler('mapas/legenda.json').then(todas => { // o que cada cor marca no pôster, para a pessoa se achar no mapa
+    const l = todas[slug]; if (!l) return;
+    const linha = (cor, texto) => { const p = document.createElement('span'), i = document.createElement('i'); i.style.background = cor; p.append(i, texto); return p; };
+    const lista = v => v.length > 1 ? v.slice(0, -1).join(', ') + ' e ' + v.at(-1) : v[0];
+    $('legenda').replaceChildren(...[l.vias.length && linha(l.cores[0], `Vias principais: ${lista(l.vias)}.`), linha(l.cores[1], `Ponto de referência: ${l.marco}.`)].filter(Boolean));
+    $('legenda').hidden = false;
+  }, () => {});
 
   // ---- O ano ----
   const a = dado.ano, h = dias[0], mesmoAno = a && +h.data.slice(0, 4) === a.ano; // em janeiro a NASA demora uns dias: a régua ainda é do ano que acabou

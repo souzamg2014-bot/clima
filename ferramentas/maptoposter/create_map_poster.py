@@ -22,6 +22,11 @@ import matplotlib.colors as mcolors
 import matplotlib.pyplot as plt
 import numpy as np
 import osmnx as ox
+
+# clima: o servidor principal do Overpass às vezes cai. OVERPASS_URL aponta para outro servidor público (lista em wiki.openstreetmap.org/wiki/Overpass_API).
+if os.environ.get("OVERPASS_URL"):
+    ox.settings.overpass_url = os.environ["OVERPASS_URL"]
+    ox.settings.overpass_rate_limit = False  # a consulta de fila do osmnx só entende a resposta do servidor principal e fica em laço nos outros
 from geopandas import GeoDataFrame
 from geopy.geocoders import Nominatim
 from lat_lon_parser import parse
@@ -255,12 +260,38 @@ def create_gradient_fade(ax, color, location="bottom", zorder=10):
 DESTAQUE = ("motorway", "trunk")  # clima: os acessos (_link) ficam de fora, para o destaque sair limpo
 
 
+def marcar_recorte(g, lat, lon, dist, aspecto=0.75):
+    """clima: guarda no grafo o retângulo que o pôster mostra: a mesma conta de get_crop_limits para a folha 3 por 4."""
+    c = ox.projection.project_geometry(Point(lon, lat), crs="EPSG:4326", to_crs=g.graph["crs"])[0]
+    g.graph["recorte"] = (c.x - dist * aspecto, c.x + dist * aspecto, c.y - dist, c.y + dist)
+
+
+def no_recorte(g):
+    """clima: as ruas que aparecem no pôster. O mapa baixado passa do recorte dos quatro lados. Chame marcar_recorte antes."""
+    x0, x1, y0, y1 = g.graph["recorte"]
+    for u, v, d in g.edges(data=True):
+        x, y = (g.nodes[u]["x"] + g.nodes[v]["x"]) / 2, (g.nodes[u]["y"] + g.nodes[v]["y"]) / 2
+        if x0 < x < x1 and y0 < y < y1:
+            h = d.get("highway")
+            yield (h[0] if isinstance(h, list) else h), d
+
+
+def vias_em_destaque(g):
+    """clima: com menos de 17 km de via expressa ou rodovia à vista, as avenidas principais (primary) entram no destaque.
+
+    Medido nas 27 capitais em 28/12/2026 (ferramentas/medir_vias.py): abaixo disso a cor ficava só num canto do pôster.
+    """
+    a_vista = sum(d.get("length", 0) for h, d in no_recorte(g) if h in DESTAQUE)
+    return DESTAQUE if a_vista >= 17000 else DESTAQUE + ("primary",)
+
+
 def get_edge_colors_by_type(g):
     """
     Assigns colors to edges based on road type hierarchy.
     Returns a list of colors corresponding to each edge in the graph.
     """
     edge_colors = []
+    destaque = vias_em_destaque(g)
 
     for _u, _v, data in g.edges(data=True):
         # Get the highway type (can be a list or string)
@@ -272,7 +303,7 @@ def get_edge_colors_by_type(g):
 
         # Assign color based on road type
         # clima: tema com "road_destaque" pinta as vias expressas e as rodovias (motorway e trunk) de outra cor, para a pessoa se localizar
-        if highway in DESTAQUE and "road_destaque" in THEME:
+        if highway in destaque and "road_destaque" in THEME:
             color = THEME["road_destaque"]
         elif highway in ["motorway", "motorway_link"]:
             color = THEME["road_motorway"]
@@ -298,6 +329,7 @@ def get_edge_widths_by_type(g):
     Major roads get thicker lines.
     """
     edge_widths = []
+    destaque = vias_em_destaque(g)
 
     for _u, _v, data in g.edges(data=True):
         highway = data.get('highway', 'unclassified')
@@ -306,7 +338,7 @@ def get_edge_widths_by_type(g):
             highway = highway[0] if highway else 'unclassified'
 
         # Assign width based on road importance
-        if highway in DESTAQUE and "road_destaque" in THEME:
+        if highway in destaque and "road_destaque" in THEME:
             width = 1.8
         elif highway in ["motorway", "motorway_link"]:
             width = 1.2
@@ -601,6 +633,7 @@ def create_poster(
             parks_polys.plot(ax=ax, facecolor=THEME['parks'], edgecolor='none', zorder=0.8)
     # Layer 2: Roads with hierarchy coloring
     print("Applying road hierarchy colors...")
+    marcar_recorte(g_proj, point[0], point[1], compensated_dist)  # clima: o destaque olha só o que aparece
     edge_colors = get_edge_colors_by_type(g_proj)
     edge_widths = get_edge_widths_by_type(g_proj)
 
@@ -759,6 +792,27 @@ def create_poster(
         fontproperties=font_attr,
         zorder=11,
     )
+
+    # clima: marca d'água discreta e ponto de referência, pedidos pelo ambiente (MARCA_DAGUA e MARCO="lat,lon,Nome")
+    if os.environ.get("MARCA_DAGUA"):
+        ax.text(0.02, 0.02, os.environ["MARCA_DAGUA"], transform=ax.transAxes, color=THEME["text"], alpha=0.5,
+                ha="left", va="bottom", fontproperties=font_attr, zorder=11)
+    if os.environ.get("MARCO"):
+        from matplotlib import patheffects
+        from shapely.geometry import Point as Ponto
+        lat_m, lon_m, nome_m = os.environ["MARCO"].split(",", 2)
+        marco = ox.projection.project_geometry(Ponto(float(lon_m), float(lat_m)), to_crs=g_proj.graph["crs"])[0]
+        cor = THEME.get("marco", THEME["text"])
+        borda = [patheffects.withStroke(linewidth=3, foreground=THEME["bg"])]
+        ax.scatter([marco.x], [marco.y], s=420 * scale_factor, facecolors="none", edgecolors=cor, linewidths=2.4, zorder=11, path_effects=borda)  # por cima dos degradês de cima e de baixo (zorder 10)
+        ax.scatter([marco.x], [marco.y], s=60 * scale_factor, color=cor, zorder=11)
+        fonte_m = FontProperties(fname=FONTS["bold"], size=11 * scale_factor) if FONTS else FontProperties(family="monospace", weight="bold", size=11 * scale_factor)
+        # o nome fica à direita do ponto; se não couber até a borda, vai para a esquerda
+        # ponytail: largura estimada em 0,8% da folha por letra (negrito de 11 pt). Medir com o renderer se um nome sair cortado.
+        na_folha = (marco.x - crop_xlim[0]) / (crop_xlim[1] - crop_xlim[0])
+        cabe = na_folha + 0.02 + len(nome_m) * 0.008 < 0.97
+        ax.annotate(nome_m.upper(), (marco.x, marco.y), xytext=(16 if cabe else -16, 12), textcoords="offset points", color=cor,
+                    ha="left" if cabe else "right", fontproperties=fonte_m, zorder=11, path_effects=borda)
 
     # 5. Save
     print(f"Saving to {output_file}...")
