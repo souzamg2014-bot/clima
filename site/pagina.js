@@ -1,6 +1,7 @@
 // Liga os dados da cidade à página. Um HTML só para as 27 capitais: ?cidade=sao-paulo
 // Para conferir cenas: ?hora=14 fixa a hora local e ?condicao=chuva troca a condição de todos os dias.
 import { criarCeu, estado, corEm, tinta, rgb, lim, suave, CLARA } from './ceu.js';
+import { criarBotoes } from './botoes.js';
 
 const CIDADES = [["aracaju","Aracaju","SE"],["belem","Belém","PA"],["belo-horizonte","Belo Horizonte","MG"],["boa-vista","Boa Vista","RR"],["brasilia","Brasília","DF"],["campo-grande","Campo Grande","MS"],["cuiaba","Cuiabá","MT"],["curitiba","Curitiba","PR"],["florianopolis","Florianópolis","SC"],["fortaleza","Fortaleza","CE"],["goiania","Goiânia","GO"],["joao-pessoa","João Pessoa","PB"],["macapa","Macapá","AP"],["maceio","Maceió","AL"],["manaus","Manaus","AM"],["natal","Natal","RN"],["palmas","Palmas","TO"],["porto-alegre","Porto Alegre","RS"],["porto-velho","Porto Velho","RO"],["recife","Recife","PE"],["rio-branco","Rio Branco","AC"],["rio-de-janeiro","Rio de Janeiro","RJ"],["salvador","Salvador","BA"],["sao-luis","São Luís","MA"],["sao-paulo","São Paulo","SP"],["teresina","Teresina","PI"],["vitoria","Vitória","ES"]];
 // Capitais que já têm mapa em mapas/, com a cor de fundo do pôster e a cor da letra.
@@ -65,17 +66,21 @@ function montar(dado) {
   };
   const icone = d => { const n = ICONE[d.condicao] || 'not-available';
     return `<picture><source media="(prefers-reduced-motion: reduce)" srcset="icones/parado/${n}.svg"><img src="icones/${n}.svg" alt="" width="32" height="32"></picture>`; };
-  const efeito = d => d.max == null ? '' : d.condicao === 'chuva' || d.condicao === 'tempestade' ? 'molhado' : Math.round(d.max) > 30 ? 'quente' : ''; // botão molhado com chuva, em brasa acima de 30 graus
+  // A escala dos efeitos. Água: de garoa (poucos pingos) a 20 mm ou mais (botão coberto). Calor: 31 graus acende a brasa, 40 ou mais é fogo alto.
+  const efeito = d => {
+    const agua = d.max != null && (d.condicao === 'chuva' || d.condicao === 'tempestade') ? Math.max(.12, lim((d.chuva || 0) / 20) ** .6) : 0;
+    return { agua, calor: agua || d.max == null ? 0 : lim((Math.round(d.max) - 30) / 10) }; // botão molhado não pega fogo
+  };
   const secao = $('semana'), palco = secao.querySelector('.palco'), bloco = palco.querySelector('.dia'), trilho = $('trilho');
   secao.style.setProperty('--dias', dias.length);
-  trilho.innerHTML = dias.map((d, i) => `<li><button type="button" data-i="${i}" class="${efeito(d)}" style="--x:${25 + i * 37 % 50}%;--d:-${(i * .37 % 1.3).toFixed(2)}s" aria-label="${titulo(d)}: ${d.max == null ? 'sem dado' : `máxima de ${grau(d.max)}, mínima de ${grau(d.min)}, ${(FRASE[d.condicao] || 'tempo sem descrição').toLowerCase()}`}"><span>${d.data === hoje ? 'hoje' : semana(d.data).slice(0, 3)}</span>${icone(d)}<b>${d.max == null ? 's/d' : grau(d.max)}</b></button></li>`).join('');
+  trilho.innerHTML = dias.map((d, i) => `<li><button type="button" data-i="${i}" data-agua="${efeito(d).agua.toFixed(2)}" data-calor="${efeito(d).calor.toFixed(2)}" aria-label="${titulo(d)}: ${d.max == null ? 'sem dado' : `máxima de ${grau(d.max)}, mínima de ${grau(d.min)}, ${(FRASE[d.condicao] || 'tempo sem descrição').toLowerCase()}`}"><span>${d.data === hoje ? 'hoje' : semana(d.data).slice(0, 3)}</span>${icone(d)}<b>${d.max == null ? 's/d' : grau(d.max)}</b></button></li>`).join('');
   trilho.onclick = ev => {
     const b = ev.target.closest('button'); if (!b) return;
     const r = secao.getBoundingClientRect();
     scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (+b.dataset.i + .45) / dias.length, behavior: calmo ? 'auto' : 'smooth' });
   };
 
-  let tintas = [], atual = -1;
+  let tintas = [], vidros = [], atual = -1;
   function mostrar(i) {
     const d = dias[atual = i], selo = dado.selos.find(s => s.data === d.data);
     $('quando').textContent = titulo(d);
@@ -83,11 +88,14 @@ function montar(dado) {
     $('max').classList.toggle('sem', d.max == null);
     if (d.max != null) $('max').style.setProperty('--peso', peso(d.max));
     $('frase').textContent = frase(d);
-    $('trocar').className = efeito(d);
     $('selo').hidden = !selo; if (selo) $('selo').textContent = selo.titulo;
     trilho.querySelectorAll('button').forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
     const p0 = palco.getBoundingClientRect(); // onde cada texto está, para escolher a tinta pelo céu atrás dele
     tintas = [...palco.querySelectorAll('[data-tinta]')].map(el => { const r = el.getBoundingClientRect(); return [el, (r.top + r.height / 2 - p0.top) / p0.height, tintas.find(x => x[0] === el)?.[2]]; });
+    vidros = [$('trocar'), ...trilho.querySelectorAll('button')].map((el, k) => { // onde está cada botão, para desenhar o vidro dele
+      const r = el.getBoundingClientRect(), dia = k ? dias[k - 1] : d;
+      return { x: r.left - p0.left, y: r.top - p0.top, w: r.width, h: r.height, raio: k ? 14 : r.height / 2, ...efeito(dia), atual: !k || k - 1 === i };
+    });
   }
 
   // ---- O mapa ----
@@ -136,7 +144,7 @@ function montar(dado) {
   }, () => {});
 
   // ---- Rolagem e desenho ----
-  const ceu = criarCeu($('ceu')), mapa = $('mapa'), ano = $('ano');
+  const ceu = criarCeu($('ceu')), botoes = criarBotoes($('efeitos'), $('ceu')), mapa = $('mapa'), ano = $('ano');
   let alvo = 0, p = 0, naTela = true, rodando = false;
   function rolou() {
     const r = secao.getBoundingClientRect();
@@ -162,6 +170,7 @@ function montar(dado) {
       trilho.style.setProperty('--p', (p / n).toFixed(4));
       $('dica').style.opacity = lim(1 - p * 3);
       palco.classList.toggle('noite', e.noite > .5); // de noite os botões acendem
+      const onde = palco.getBoundingClientRect(); botoes.pintar(vidros, e, t, onde.top, onde.left);
       for (const x of tintas) {
         const cor = tinta(corEm(e, x[1])), s = rgb(cor);
         if (s !== x[2]) { x[2] = s; x[0].style.color = s; if (x[0] === trilho) trilho.classList.toggle('clara', cor === CLARA); }
